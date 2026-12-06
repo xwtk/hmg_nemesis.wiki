@@ -1,4 +1,4 @@
-# 📜 NEMESIS run scripts (`NEMESIS.sh`)
+# NEMESIS run scripts (`NEMESIS.sh`)
 
 > [!WARNING]
 > Run scripts execute as **root** the moment the USB drive is inserted. Only run scripts you trust and understand.
@@ -39,7 +39,7 @@ The Handler is the locked `usb-handler` service. It loops:
 | `open` | optional | Starts Manager | Skipped (no UI) |
 | `list` | not used | Opens the Package Store on the stick's list | Waits for Android |
 
-Anything else → “Invalid package descriptor”.
+Anything else “Invalid package descriptor”.
 
 **Android down.** The Handler acts only if the stick root also has a file named `NEMESIS.emergency`. Its contents do not matter. Without it, the stick waits until Android comes up and is then prompted as usual, so a stick left plugged in does not run again on the next boot. A recovery stick made for 1.15 needs this file added, or it does nothing on a unit whose Android will not start. `examples/usb-stick-recover-buildprop/` has it.
 
@@ -86,7 +86,7 @@ The script is started as:
 /system/bin/sh <full-path-to-script>
 ```
 
-with **cwd = USB root** and **uid root**. Exit code 0 → success dialog (if Android is up); non-zero → failure dialog. The Handler waits until the script **exits** (or the USB is gone).
+with **cwd = USB root** and **uid root**. Exit code 0 success dialog (if Android is up); non-zero failure dialog. The Handler waits until the script **exits** (or the USB is gone).
 
 ---
 
@@ -142,4 +142,4 @@ exit 0
 
 ## 6. Logs
 
-USB Handler lines go to `/data/nemesis/nemesis.log` and `/data/nemesis/logs/usb-session.log` (`handled type=execute path=... reply=yes|recovery|timeout|unmount`). Copy from Manager **Logs → Copy to USB** (`/storage/usb0/NEMESIS-logs`).
+USB Handler lines go to `/data/nemesis/nemesis.log` and `/data/nemesis/logs/usb-session.log` (`handled type=execute path=... reply=yes|recovery|timeout|unmount`). Copy from Manager **Logs Copy to USB** (`/storage/usb0/NEMESIS-logs`).

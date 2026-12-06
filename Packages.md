@@ -1,4 +1,4 @@
-# 📦 NEMESIS packages
+# NEMESIS packages
 
 > [!NOTE]
 > This page assumes NEMESIS is already on the unit.
@@ -23,7 +23,7 @@ Installed layout:
 
 The locked core packages **`usb-handler`** and **`nemesis.update-monitor`** are seeded by the service manager. They cannot be updated or uninstalled except by wiping NEMESIS or by a `nemesis update` package that carries a newer copy.
 
-Same `id` already installed → **update** (Yes/No in Manager when Android is up). With Android down, a stick is handled only if it has `NEMESIS.emergency`, and then without a prompt. There is never a second copy of the same id.
+Same `id` already installed **update** (Yes/No in Manager when Android is up). With Android down, a stick is handled only if it has `NEMESIS.emergency`, and then without a prompt. There is never a second copy of the same id.
 
 ---
 
@@ -289,9 +289,9 @@ Locked packages print `package is locked` and stay. Wipe NEMESIS removes everyth
 5. Refuse unmet dependencies (exit 22) and packages excluded with `!` (exit 23).
 6. Refuse an `incompatible` package unless `--accept-risk` is passed (exit 20).
 7. Extract to `/data/local/tmp/nemesis/stage/<id>` (zip-slip `..` members are not applied).
-8. `preinstall` → LivePatch space check and porting (exit 25 / 26) → copy tree to `/data/nemesis/apps/<id>/` → `pm install` APKs → LivePatch commit → register services → write `packages.db` → `postinstall` → start services. A `preinstall` that refuses therefore shows its own message before LivePatch reads any target.
+8. `preinstall` LivePatch space check and porting (exit 25 / 26) copy tree to `/data/nemesis/apps/<id>/` `pm install` APKs LivePatch commit register services write `packages.db` `postinstall` start services. A `preinstall` that refuses therefore shows its own message before LivePatch reads any target.
 9. An update first removes the old version (its `preuninstall`, `pm uninstall`, `postuninstall`), then runs step 8. Its LivePatch entries keep their place in each chain. If the new version then fails, the old version's patches are taken off too, so nothing stays mounted for a package that is gone.
 
-Uninstall runs `preuninstall` → LivePatch re-ports the other packages' chains → `pm uninstall` → `postuninstall` → files removed.
+Uninstall runs `preuninstall` LivePatch re-ports the other packages' chains `pm uninstall` `postuninstall` files removed.
 
 Logs: `nemesis log dump` and `/data/nemesis/nemesis.log`.

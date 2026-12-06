@@ -1,4 +1,4 @@
-# 📤 Submit a Package to the NEMESIS Package Store
+# Submit a Package to the NEMESIS Package Store
 
 > [!TIP]
 > Test your package on a real head unit (install it, use it, uninstall it) before submitting it to the Store.

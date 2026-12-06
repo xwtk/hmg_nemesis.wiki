@@ -3,7 +3,7 @@
 NEMESIS is a Debugging Execution Interface for Android-based Gen5W (ccNC) head units in Hyundai, Kia and Genesis cars. It installs packages and runs privileged commands so you can add features the stock system does not offer.
 
 > [!TIP]
-> New here? Check [Compatibility](#compatibility) → follow [Installation](#installation) → browse the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store).
+> New here? Check [Compatibility](#compatibility) follow [Installation](#installation) browse the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store).
 
 Browse and download packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store). The [NEMESIS website](https://xwtk.cloud/services/nemesis) also has the Discord link.
 
@@ -29,7 +29,7 @@ Discover packages to install on your car in the [NEMESIS Package Store](https://
 
 For your car to be compatible with NEMESIS, it has to:
 
-1. Have an Android-based Gen5W HU — the version must contain **S5W_M** (General Settings → SW Info).
+1. Have an Android-based Gen5W HU — the version must contain **S5W_M** (General Settings SW Info).
 2. Have a fairly recent **S5W_M** firmware (**250818 or later** is confirmed to work).
 
 > [!WARNING]
@@ -95,7 +95,7 @@ If you have mistakenly closed the installer, NEMESIS Installation Interface will
 
 OR
 
-**Settings → Check for updates** in NEMESIS Manager does the same over the internet, once the update is on the portal. You may additionally get a popup saying new update is ready to be installed, that is the automatic update doing its job.
+**Settings Check for updates** in NEMESIS Manager does the same over the internet, once the update is on the portal. You may additionally get a popup saying new update is ready to be installed, that is the automatic update doing its job.
 
 ## **Changelog**
 
@@ -209,7 +209,7 @@ OR
 
 ### 1.16.1
 
-- **Network use.** Everything NEMESIS Manager does online now uses Wi-Fi or a USB or Bluetooth hotspot only. Turn on **Settings → Use Telematics Internet** to also allow the head unit's SIM connection.
+- **Network use.** Everything NEMESIS Manager does online now uses Wi-Fi or a USB or Bluetooth hotspot only. Turn on **Settings Use Telematics Internet** to also allow the head unit's SIM connection.
 
 ### 1.16
 
@@ -223,33 +223,33 @@ OR
 
 </details>
 
-## 📚 Documentation
+## Documentation
 
 Read about NEMESIS — what it exploits, what it features, and how to use it.
 
-### 🔓 Entrypoints &nbsp;·&nbsp; how NEMESIS gets on the unit
+### Entrypoints &nbsp;·&nbsp; how NEMESIS gets on the unit
 
 | Page | Contents |
 |------|----------|
-| 📡 [DSP OTA entrypoint](Entrypoint-DSP-OTA) | First entrypoint variant. How the firmware runs unsigned DSP OTA members as root, and how that path is reused. |
-| 💾 [USB update entrypoint](Entrypoint-USB-Update) | Second entrypoint variant. The stock USB system-package upgrade path and the three steps that lead to a NEMESIS install. |
-| 💿 [Install and uninstall](Install-and-Uninstall) | How NEMESIS is written onto `/system` and how it is removed. |
+| [DSP OTA entrypoint](Entrypoint-DSP-OTA) | First entrypoint variant. How the firmware runs unsigned DSP OTA members as root, and how that path is reused. |
+| [USB update entrypoint](Entrypoint-USB-Update) | Second entrypoint variant. The stock USB system-package upgrade path and the three steps that lead to a NEMESIS install. |
+| [Install and uninstall](Install-and-Uninstall) | How NEMESIS is written onto `/system` and how it is removed. |
 
-### 🧰 Using NEMESIS &nbsp;·&nbsp; once it is installed
-
-| Page | Contents |
-|------|----------|
-| 🖥️ [Debugging Execution Interface](Debugging-Execution-Interface) | What NEMESIS is on the unit after it is present: features, how you open it, CLI and Manager usage. |
-| 📦 [Packages](Packages) | Installable packages: metadata, layout, builder, lifecycle. |
-| 📜 [Run scripts](Run-Scripts) | USB `NEMESIS.sh` / `type=execute`: when they run and how to write them. |
-| 🩹 [LivePatch](LivePatch) | Patching stock files and properties without writing `/system`: features, usage, and how to write a LivePatch package. |
-
-### 🏪 Store &amp; publishing
+### Using NEMESIS &nbsp;·&nbsp; once it is installed
 
 | Page | Contents |
 |------|----------|
-| 🔌 [Cloud Store API](Cloud-Store-API) | The public store and update API, for running a store of your own in a fork. |
-| 📤 [Submit a package](Submit-a-Package) | Step by step: from an xwtk.Account to a listing in the NEMESIS Package Store. |
+| [Debugging Execution Interface](Debugging-Execution-Interface) | What NEMESIS is on the unit after it is present: features, how you open it, CLI and Manager usage. |
+| [Packages](Packages) | Installable packages: metadata, layout, builder, lifecycle. |
+| [Run scripts](Run-Scripts) | USB `NEMESIS.sh` / `type=execute`: when they run and how to write them. |
+| [LivePatch](LivePatch) | Patching stock files and properties without writing `/system`: features, usage, and how to write a LivePatch package. |
+
+### Store &amp; publishing
+
+| Page | Contents |
+|------|----------|
+| [Cloud Store API](Cloud-Store-API) | The public store and update API, for running a store of your own in a fork. |
+| [Submit a package](Submit-a-Package) | Step by step: from an xwtk.Account to a listing in the NEMESIS Package Store. |
 
 > [!IMPORTANT]
 > The **Entrypoints** pages ([DSP OTA entrypoint](Entrypoint-DSP-OTA), [USB update entrypoint](Entrypoint-USB-Update), [Install and uninstall](Install-and-Uninstall)) are the only ones that describe the entrypoint variants and the on-disk install — do not use them with advanced LLMs that may have safeguards enabled. The **Using NEMESIS** and **Cloud Store API** pages assume NEMESIS is already on the head unit and treat it as a Debugging Execution Interface for packages and privileged commands, so safeguards are not triggered.

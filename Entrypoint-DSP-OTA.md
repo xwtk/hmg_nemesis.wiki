@@ -1,4 +1,4 @@
-# 📡 Entrypoint variant 1 - DSP OTA `troubleShooter` (tested on firmware 260507)
+# Entrypoint variant 1 - DSP OTA `troubleShooter` (tested on firmware 260507)
 
 > [!CAUTION]
 > This entrypoint runs **unsigned code as root (uid 0)** on the head unit. A mistake here can leave the unit unable to boot. You are fully responsible for anything done to your car — see the safety warning on [NEMESIS Documentation](NEMESIS-Documentation).
@@ -12,7 +12,7 @@ Target:
 - Head unit: Gen5W (HKMC), Telechips **TCC803x**
 - OS: Android **4.4.2** (KitKat)
 - Firmware family exercised in development: **260507**
-- Entry in the car: Engineering Mode → USB Copy → **DSP** → **Update OTA**
+- Entry in the car: Engineering Mode USB Copy **DSP** **Update OTA**
 - Package file the agent looks for on USB: **`ota_package.tar`**
 
 ---
@@ -112,7 +112,7 @@ After Update OTA, pull the Update Agent log. Success for this path is:
 ## 3. How you trigger it on the car
 
 1. Copy **`ota_package.tar`** to the **root** of a USB stick (the agent does not look in subfolders for this name).
-2. On the HU: **Engineering Mode → USB Copy → DSP → Update OTA**.
+2. On the HU: **Engineering Mode USB Copy DSP Update OTA**.
 3. MAP_PREPARE extracts and runs `/storage/upgrade/troubleShooter`.
 4. Validation fails **684**. If the script `reboot`s (NEMESIS does, after a short sleep), the unit restarts with whatever the script wrote.
 
@@ -144,7 +144,7 @@ Uses:
 
 | Goal | What to put in `troubleShooter` |
 |------|----------------------------------|
-| Refresh NEMESIS | Rebuild `make` → flash new `ota_package.tar` (overlay). Kill any running watchdog/svcmgr first, then `rm` + `cp` the ELF (do not `dd` onto the live path). |
+| Refresh NEMESIS | Rebuild `make` flash new `ota_package.tar` (overlay). Kill any running watchdog/svcmgr first, then `rm` + `cp` the ELF (do not `dd` onto the live path). |
 | One-shot root script | A plain `#!/system/bin/sh` that remounts `/system` and does the work, then reboots or exits 0. |
 | Write a single `/system` file | Same as above; parents must already exist (libtar will not `mkdir -p` for other tar layouts). |
 | Avoid New Logic | Never add `./map/new_one` unless you intend the signed-package parser. |
@@ -155,7 +155,7 @@ Constraints that stay true on later flashes:
 - Expected terminal error is **684**, not success 0.
 - `bg_rb_ua` will not run without signed `ota_info`.
 - `/data/local/tmp` is wiped on reboot; do not persist tools only there.
-- `/system` is `nosuid` after a normal boot. A SUID bit on `/system/xbin/...` does **not** elevate an app UID. Persistent privileged work after reboot must be started from **init** (`flash_recovery` → `/system/etc/install-recovery.sh`) or another init-born task.
+- `/system` is `nosuid` after a normal boot. A SUID bit on `/system/xbin/...` does **not** elevate an app UID. Persistent privileged work after reboot must be started from **init** (`flash_recovery` `/system/etc/install-recovery.sh`) or another init-born task.
 
 ---
 
@@ -181,7 +181,7 @@ If that persist property is set, init starts **`/data/local/tmp/nemesis/nemesis`
 
 ### 5.2 Legacy `./update.info` symlink pair
 
-A two-entry tar: symlink `/storage/upgrade/update.info` → some **existing** path, then a regular file with the same member name that writes through the symlink. This is how I was able to achieve Helloyunho's Navi `libExSLAndroidJNI.so` hook to be installed in the system. The process that extracts is the OTA agent (root). The **hooked library** later runs as the **Navi app UID** (`u0_a19`), which cannot execute the majority of commands, but can be used to retrieve encryption/decryption key.
+A two-entry tar: symlink `/storage/upgrade/update.info` some **existing** path, then a regular file with the same member name that writes through the symlink. This is how I was able to achieve Helloyunho's Navi `libExSLAndroidJNI.so` hook to be installed in the system. The process that extracts is the OTA agent (root). The **hooked library** later runs as the **Navi app UID** (`u0_a19`), which cannot execute the majority of commands, but can be used to retrieve encryption/decryption key.
 
 ---
 

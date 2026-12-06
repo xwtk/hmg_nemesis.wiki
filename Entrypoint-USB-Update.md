@@ -1,4 +1,4 @@
-# 💾 Entrypoint variant 2 - USB update package
+# Entrypoint variant 2 - USB update package
 
 > [!CAUTION]
 > This reuses the stock USB system-update flow to run **unsigned code as root**. Use a correctly prepared USB drive and follow the steps exactly; a wrong image can brick the unit.

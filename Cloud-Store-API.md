@@ -1,4 +1,4 @@
-# 🔌 NEMESIS Cloud Store API
+# NEMESIS Cloud Store API
 
 > [!NOTE]
 > This API is **read-only and public**. Anyone can host a compatible store by serving the routes below.

@@ -1,4 +1,4 @@
-# 🩹 LivePatch
+# LivePatch
 
 > [!NOTE]
 > LivePatch is part of **NEMESIS 1.17 and later**. It changes stock files without writing `/system`; uninstalling a package restores the stock file.

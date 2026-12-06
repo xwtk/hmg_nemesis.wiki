@@ -1,4 +1,4 @@
-# 🖥️ NEMESIS as a Debugging Execution Interface
+# NEMESIS as a Debugging Execution Interface
 
 > [!NOTE]
 > This page assumes NEMESIS is **already installed**. It runs commands with **root rights** — see [Install and uninstall](Install-and-Uninstall) for how it gets onto the unit.
@@ -113,13 +113,13 @@ The online tab reads the catalog from xwtk.Portal. If the portal cannot be reach
 
 ### 3.2 Checking for updates
 
-**Settings → Check for updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed.
+**Settings Check for updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed.
 
 The background check runs on the Update Monitor's hourly tick and only goes out if 24 hours have passed since the last successful check. If the clock is not yet sane (the unit reads 2015 until it has real time), elapsed time since boot is used. A failed background check is silent and is retried on the next tick. See [Install and uninstall](Install-and-Uninstall) for what `nemesis update` does.
 
 ### 3.3 Which connection Manager uses
 
-All of Manager's traffic (Store, downloads, update checks) goes through one check. By default it allows Wi-Fi and a USB or Bluetooth hotspot, and blocks the head unit's SIM connection. **Settings → Use built-in modem for network services** lifts the block. A blocked attempt shows the usual connection popup and adds a line to `/data/nemesis/logs/manager/network.log` with the connection type and interface. The check goes by Android's connection type, then by the default route's interface: `wlan*`, `bnep*`, `usb*` and `rndis*` pass, anything else is blocked. It covers Manager only. A package's own network use is up to the package.
+All of Manager's traffic (Store, downloads, update checks) goes through one check. By default it allows Wi-Fi and a USB or Bluetooth hotspot, and blocks the head unit's SIM connection. **Settings Use built-in modem for network services** lifts the block. A blocked attempt shows the usual connection popup and adds a line to `/data/nemesis/logs/manager/network.log` with the connection type and interface. The check goes by Android's connection type, then by the default route's interface: `wlan*`, `bnep*`, `usb*` and `rndis*` pass, anything else is blocked. It covers Manager only. A package's own network use is up to the package.
 
 ### 3.4 Recovery with Android down
 

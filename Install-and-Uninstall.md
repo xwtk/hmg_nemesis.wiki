@@ -1,4 +1,4 @@
-# 💿 Installing and uninstalling NEMESIS
+# Installing and uninstalling NEMESIS
 
 > [!WARNING]
 > This writes to the `/system` partition and changes how the unit boots. Only install builds that match your head unit, and keep a way to recover before you start.
@@ -30,7 +30,7 @@ For the USB update package entrypoint (variant 2), use `USB package path/` inste
 
 ## 2. Flash on the car
 
-1. Engineering Mode → USB Copy → **DSP** → **Update OTA**.
+1. Engineering Mode USB Copy **DSP** **Update OTA**.
 2. Confirm extract: **UNTAR OK** / `OTA_PKG_EXTRACT true`, then `Success to execute,troubleShooter`.
 3. **Error 684** afterward is expected (`ota_info` absent). **651** means the tar did not extract.
 4. The script shows **Welcome to NEMESIS.**, then **Installing...**, writes `/system`, `sync`s, and shows **NEMESIS installation completed successfully, restarting.** It then runs `/data/nemesis/ota-finish.sh`, which sleeps 5 seconds, deletes `/storage/upgrade/*`, `sync`s, and **reboots**. The delete happens after the script has handed off, so removing `/storage/upgrade` does not cut off the toast.
@@ -104,7 +104,7 @@ Wipe is the supported removal. It remounts `/system` with `nemesis remount rw` (
 
 ### 5.1 From Manager
 
-**Settings → Wipe NEMESIS** shows two dialogs. The first says what will be removed. The second reminds you to set back any head unit options you changed by hand, such as USB mode. Yes on both calls `nemesis wipe --confirm`.
+**Settings Wipe NEMESIS** shows two dialogs. The first says what will be removed. The second reminds you to set back any head unit options you changed by hand, such as USB mode. Yes on both calls `nemesis wipe --confirm`.
 
 ### 5.2 From a shell
 
@@ -140,7 +140,7 @@ A factory **system image** flash also removes `/system/xbin/nemesis` and the APK
 
 ## 6. Updating NEMESIS
 
-An update replaces the core files without a DSP OTA. It comes from a stick (`type=update`), from **Settings → Check for updates**, or from a shell:
+An update replaces the core files without a DSP OTA. It comes from a stick (`type=update`), from **Settings Check for updates**, or from a shell:
 
 ```sh
 /system/xbin/nemesis update /storage/usb0/nemesis-update-1.17.3.zip
@@ -195,13 +195,13 @@ What it does:
 
 ```text
 DSP OTA MAP_PREPARE
-  → /storage/upgrade/troubleShooter (uid 0)
-  → writes /system/... + install-recovery.sh + qb hook
-  → reboot (then 684 on the OTA UI)
+  /storage/upgrade/troubleShooter (uid 0)
+  writes /system/... + install-recovery.sh + qb hook
+  reboot (then 684 on the OTA UI)
 
-Cold boot:  init flash_recovery → install-recovery.sh → nemesis watchdog (detach)
-QuickBoot:  qb_runtime.sh NEMESIS_QB_HOOK → nemesis watchdog
-Watchdog → svcmgr → usb-handler + command sockets
+Cold boot:  init flash_recovery install-recovery.sh nemesis watchdog (detach)
+QuickBoot:  qb_runtime.sh NEMESIS_QB_HOOK nemesis watchdog
+Watchdog svcmgr usb-handler + command sockets
 ```
 
 Removing NEMESIS is wipe (or a stock system reflash). There is no uninstall via DSP OTA other than flashing a `troubleShooter` that performs the same deletes.
