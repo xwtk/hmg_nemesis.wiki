@@ -1,4 +1,7 @@
-# NEMESIS Cloud Store API
+# 🔌 NEMESIS Cloud Store API
+
+> [!NOTE]
+> This API is **read-only and public**. Anyone can host a compatible store by serving the routes below.
 
 What NEMESIS Manager 1.16 expects from a store server, and what the public API on xwtk.Portal serves. The API is read-only and public, so anyone can host a compatible store of their own: fork NEMESIS, serve the routes below, and point `Portal.BASE_URL` in `manager/src/com/nemesis/manager/Portal.java` at your server. The NEMESIS web page uses the same routes.
 

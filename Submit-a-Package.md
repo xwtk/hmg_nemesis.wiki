@@ -1,4 +1,7 @@
-# Submit a Package to the NEMESIS Package Store
+# 📤 Submit a Package to the NEMESIS Package Store
+
+> [!TIP]
+> Test your package on a real head unit (install it, use it, uninstall it) before submitting it to the Store.
 
 Packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store) can be installed from the website listing and from NEMESIS Manager. Anyone with an xwtk.Account can submit one.
 
@@ -29,7 +32,7 @@ depends=""
 - `os` and `models` decide the compatibility color each user sees, so set them to what you tested. `depends` is checked at install. Put `!id` in it for a package yours cannot be installed with.
 - A package with an older descriptor is still accepted. It is shown in yellow with a warning that it may not be compatible, for every user.
 
-The full format and the builder are in [05 - Packages](05-Packages).
+The full format and the builder are in [Packages](Packages).
 
 ### 3. Test it on a head unit
 

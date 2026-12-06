@@ -1,6 +1,9 @@
-# Installing and uninstalling NEMESIS
+# 💿 Installing and uninstalling NEMESIS
 
-This document is the on-disk install and removal procedure. The firmware paths that first run the installer as root are [01 — DSP OTA `troubleShooter`](01-DSP-OTA-troubleShooter) and [02 — USB update package](02-USB-Update-Package). After install, day-to-day use is [03 — Debugging Execution Interface](03-Debugging-Execution-Interface).
+> [!WARNING]
+> This writes to the `/system` partition and changes how the unit boots. Only install builds that match your head unit, and keep a way to recover before you start.
+
+This document is the on-disk install and removal procedure. The firmware paths that first run the installer as root are [DSP OTA entrypoint](Entrypoint-DSP-OTA) and [USB update entrypoint](Entrypoint-USB-Update). After install, day-to-day use is [Debugging Execution Interface](Debugging-Execution-Interface).
 
 ---
 
@@ -21,7 +24,7 @@ Then it runs `verify_tars.sh`. Host checks require a single tar member named `tr
 
 Copy **`ota_package.tar`** to the **root** of the USB stick (the name the DSP agent uses). Pre-built tars are also attached to each GitHub Release.
 
-For the USB update package entrypoint (variant 2), use `USB package path/` instead — see [02 — USB update package](02-USB-Update-Package).
+For the USB update package entrypoint (variant 2), use `USB package path/` instead — see [USB update entrypoint](Entrypoint-USB-Update).
 
 ---
 

@@ -1,6 +1,9 @@
-# Entrypoint variant 2 - USB update package
+# 💾 Entrypoint variant 2 - USB update package
 
-This is the second entrypoint variant for NEMESIS. The first entrypoint variant is documented in [01 - DSP OTA troubleShooter](01-DSP-OTA-troubleShooter).
+> [!CAUTION]
+> This reuses the stock USB system-update flow to run **unsigned code as root**. Use a correctly prepared USB drive and follow the steps exactly; a wrong image can brick the unit.
+
+This is the second entrypoint variant for NEMESIS. The first entrypoint variant is documented in [DSP OTA entrypoint](Entrypoint-DSP-OTA).
 
 Unlike variant 1, this entrypoint does not need Engineer Mode's DSP OTA menu. It reuses the stock USB system-package upgrade flow already shipped on the unit. The build script is `USB package path/make_nemesis_installer.py`; the control script and Installer APK sources live in the same folder.
 
@@ -69,4 +72,4 @@ The control script reads `/storage/upgrade/NEMESISAGREEMENT`:
 - `0` — skips the install, runs the same teardown (`NEMESISSVCX` + QB restore), removes the Installer and the stage, and exits without rebooting.
 - anything else — no decision recorded yet; the service exits so a later retry can re-enter the flow.
 
-After a successful install, nothing under `/data/local/tmp/nemesis/` remains, `swverify` is cleared, and the unit boots with NEMESIS present exactly as a variant-1 install leaves it. See [04 - Install and uninstall](04-Install-and-Uninstall) for the shared uninstall procedure.
+After a successful install, nothing under `/data/local/tmp/nemesis/` remains, `swverify` is cleared, and the unit boots with NEMESIS present exactly as a variant-1 install leaves it. See [Install and uninstall](Install-and-Uninstall) for the shared uninstall procedure.

@@ -1,6 +1,9 @@
-# NEMESIS as a Debugging Execution Interface
+# 🖥️ NEMESIS as a Debugging Execution Interface
 
-NEMESIS is a **Debugging Execution Interface** for a Gen5W head unit. After it is present on the unit, it is used to **install packages** and **run commands with root rights** for engineering, diagnostics, and in-house development. This document does not describe how the interface was placed on the unit. For that, see [04 — Install and uninstall](04-Install-and-Uninstall).
+> [!NOTE]
+> This page assumes NEMESIS is **already installed**. It runs commands with **root rights** — see [Install and uninstall](Install-and-Uninstall) for how it gets onto the unit.
+
+NEMESIS is a **Debugging Execution Interface** for a Gen5W head unit. After it is present on the unit, it is used to **install packages** and **run commands with root rights** for engineering, diagnostics, and in-house development. This document does not describe how the interface was placed on the unit. For that, see [Install and uninstall](Install-and-Uninstall).
 
 NEMESIS Manager app can be opened from USB or from a shell.
 
@@ -102,7 +105,7 @@ Store colours:
 
 Yellow and red rows are hidden until **show all** is on. Installing a red row asks for confirmation first, on both tabs, and then passes `--accept-risk`. A package's details page shows why it is yellow or red.
 
-Dependencies do not affect the colour. They are checked when you install, and Manager offers to install anything missing that the USB drive or the portal has. See [05 - Packages](05-Packages).
+Dependencies do not affect the colour. They are checked when you install, and Manager offers to install anything missing that the USB drive or the portal has. See [Packages](Packages).
 
 Each row of an installed package shows a check mark with the installed version, and an update icon with the new version when one is available. The update icon at the top opens the Updates page, with a badge counting the updates, on both tabs. Manager checks once a day, and when the Store opens from a USB drive that has a package list, and offers a popup when it finds updates. A download can be cancelled from its popup.
 
@@ -112,7 +115,7 @@ The online tab reads the catalog from xwtk.Portal. If the portal cannot be reach
 
 **Settings → Check for updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed.
 
-The background check runs on the Update Monitor's hourly tick and only goes out if 24 hours have passed since the last successful check. If the clock is not yet sane (the unit reads 2015 until it has real time), elapsed time since boot is used. A failed background check is silent and is retried on the next tick. See [04 — Install and uninstall](04-Install-and-Uninstall) for what `nemesis update` does.
+The background check runs on the Update Monitor's hourly tick and only goes out if 24 hours have passed since the last successful check. If the clock is not yet sane (the unit reads 2015 until it has real time), elapsed time since boot is used. A failed background check is silent and is retried on the next tick. See [Install and uninstall](Install-and-Uninstall) for what `nemesis update` does.
 
 ### 3.3 Which connection Manager uses
 
@@ -160,12 +163,12 @@ Notes:
 - `install` exit codes: 20 not marked compatible (pass `--accept-risk`), 21 the update would break an installed dependent, 27 the package version is on NEMESIS's blacklist (neither `--accept-risk` nor `--force` gets past it).
 - `blacklist` with no arguments prints the package versions this NEMESIS refuses, one `id@spec` per line, in `depends=` syntax. 1.17.1 has `hmgapi@<=1.0.99.9` (HMG-API 1.1.0-rc.9 and older). With an id and a package-version it exits 1 and prints the refusal when that version is listed, else exits 0. The Manager asks before it downloads or queues a package or its dependencies, and shows the refusal in a popup. A USB stick package that is listed opens the same popup instead of the install question.
 - `uninstall` exit codes: 4 other packages depend on it, 5 a hook or `pm uninstall` failed. `--force` carries on past 5, not past 4.
-- `update` exit codes are in [04 — Install and uninstall](04-Install-and-Uninstall).
+- `update` exit codes are in [Install and uninstall](Install-and-Uninstall).
 - `usb-info` prints `mounted=`, `meta=`, `root=`, `type=`, `path=`. `usb-info --list` prints the stick's `NEMESIS.data`.
 - `service list` lines: `qname|mode|state|pid`.
 - `nemesis root` with no `-c` is an interactive root shell. `nemesis root -c 'id'` runs one command. Any UID may use this channel.
 - `nemesis remount rw` (or `ro`) remounts `/system` with `mount(2)` while keeping `nosuid`/`nodev`. Toolbox `mount -o remount,rw /system` returns `Operation not permitted` on this unit even as uid 0; do not use it. `nemesis root -c 'mount -o remount,rw /system'` is intercepted and uses the same path. Package hooks get `/data/nemesis/bin/mount` first on `PATH`.
-- Folders where a LivePatch package adds a new file stay read-only after `remount rw`. `remount rw --bypass-livepatch` also takes those overlays down, so a script outside NEMESIS can write the real folders; the next `remount ro` (with or without the flag) puts them back, and so does the next boot. The files LivePatch serves are not visible while the overlays are down. Packages should use `[file.N]` instead, and a tool that manages files should hand them to LivePatch ([09 — LivePatch](09-LivePatch), 3.8). Use the flag only when LivePatch can't do the job: a file written to `/system` directly is outside LivePatch, so safe mode can't boot stock past it, uninstall can't restore it, and conflicts with other packages aren't caught. Hooks of packages below descriptor `1.2` get the same effect from a plain `remount rw`, and the overlays come back when the hook ends ([09 — LivePatch](09-LivePatch)).
+- Folders where a LivePatch package adds a new file stay read-only after `remount rw`. `remount rw --bypass-livepatch` also takes those overlays down, so a script outside NEMESIS can write the real folders; the next `remount ro` (with or without the flag) puts them back, and so does the next boot. The files LivePatch serves are not visible while the overlays are down. Packages should use `[file.N]` instead, and a tool that manages files should hand them to LivePatch ([LivePatch](LivePatch), 3.8). Use the flag only when LivePatch can't do the job: a file written to `/system` directly is outside LivePatch, so safe mode can't boot stock past it, uninstall can't restore it, and conflicts with other packages aren't caught. Hooks of packages below descriptor `1.2` get the same effect from a plain `remount rw`, and the overlays come back when the hook ends ([LivePatch](LivePatch)).
 - From `adb shell`, the unit's adbd leaves processes unable to mount even as root. `nemesis` notices this and runs the command through its root daemon instead, so installs, the install queue, LivePatch and `remount` work the same as from the Manager. A relative path to a zip is passed on as an absolute one. The command's output appears when it finishes.
 - `watchdog` / `svcmgr` / `usb-handler` are the long-running pieces. They are started at boot; you do not start them from Manager.
 - `wipe --confirm` is required; `nemesis wipe` alone prints usage. Wipe reboots the unit unless `--no-reboot` is passed.
@@ -194,6 +197,6 @@ The watchdog binds the command sockets, remounts `/system` read-write when it ca
 
 1. Insert a USB stick whose root contains `NEMESIS.data` with `type=open`.
 2. Confirm Manager. Use My Packages / Services / Logs as needed.
-3. To add software, use a stick with `type=install` and a zip — see [05 — Packages](05-Packages).
-4. To run a one-off script, use `type=execute` and `NEMESIS.sh` — see [06 — Run scripts](06-Run-Scripts).
+3. To add software, use a stick with `type=install` and a zip — see [Packages](Packages).
+4. To run a one-off script, use `type=execute` and `NEMESIS.sh` — see [Run scripts](Run-Scripts).
 5. To work from a PC shell: `nemesis pkg-list`, `nemesis root`, `nemesis log dump`.

@@ -1,6 +1,9 @@
-# Entrypoint variant 1 - DSP OTA `troubleShooter` (tested on firmware 260507)
+# 📡 Entrypoint variant 1 - DSP OTA `troubleShooter` (tested on firmware 260507)
 
-This is the **first entrypoint variant** for NEMESIS: the path NEMESIS historically used to first run unsigned code as **uid 0** on the Kia EV6 Gen5W head unit during Engineer Mode **DSP Update OTA**. For the second entrypoint variant, see [02 - USB update package](02-USB-Update-Package).
+> [!CAUTION]
+> This entrypoint runs **unsigned code as root (uid 0)** on the head unit. A mistake here can leave the unit unable to boot. You are fully responsible for anything done to your car — see the safety warning on [NEMESIS Documentation](NEMESIS-Documentation).
+
+This is the **first entrypoint variant** for NEMESIS: the path NEMESIS historically used to first run unsigned code as **uid 0** on the Kia EV6 Gen5W head unit during Engineer Mode **DSP Update OTA**. For the second entrypoint variant, see [USB update entrypoint](Entrypoint-USB-Update).
 
 This document is the full technical record of this entrypoint. It is independent of the NEMESIS product UI. Once you understand the slot, you can drop any `troubleShooter` script into an `ota_package.tar` and the Update Agent will execute it on the next DSP OTA, with the same privileges as the install we ship.
 
@@ -184,6 +187,7 @@ A two-entry tar: symlink `/storage/upgrade/update.info` → some **existing** pa
 
 ## 6. Important
 
-- Error **684** after a successful `troubleShooter` is normal. Treat **651** as extract failure.
+> [!IMPORTANT]
+> Error **684** after a successful `troubleShooter` is normal. Treat **651** as extract failure.
 
 That MAP_PREPARE child is the entire unsigned root window. Everything NEMESIS persists after reboot is written by the script in that window, then kept alive by `install-recovery.sh` / QuickBoot — see document 03.

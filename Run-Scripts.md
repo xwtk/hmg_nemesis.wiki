@@ -1,6 +1,9 @@
-# NEMESIS run scripts (`NEMESIS.sh`)
+# 📜 NEMESIS run scripts (`NEMESIS.sh`)
 
-NEMESIS is the head unit’s **Debugging Execution Interface**. A **run script** is a one-shot shell file on USB, started with **root rights**, that is **not** installed as a package. Use it for a diagnostic command, a file copy, or a short procedure. Lasting daemons belong in a [package](05-Packages).
+> [!WARNING]
+> Run scripts execute as **root** the moment the USB drive is inserted. Only run scripts you trust and understand.
+
+NEMESIS is the head unit’s **Debugging Execution Interface**. A **run script** is a one-shot shell file on USB, started with **root rights**, that is **not** installed as a package. Use it for a diagnostic command, a file copy, or a short procedure. Lasting daemons belong in a [package](Packages).
 
 This document assumes NEMESIS is already on the unit.
 
@@ -127,13 +130,13 @@ exit 0
 5. Insert. Confirm Yes if Android is up. If Android is down, the script runs only with `NEMESIS.emergency`.
 6. To run the same job again, unplug, or replace/remove `NEMESIS.data` (the Handler re-arms on a new file identity).
 
-**Open Manager only:** `type=open`, no script required ([03](03-Debugging-Execution-Interface)).
+**Open Manager only:** `type=open`, no script required ([Debugging Execution Interface](Debugging-Execution-Interface)).
 
-**Install a zip:** `type=install` and `path=packages/foo.zip` ([05](05-Packages)).
+**Install a zip:** `type=install` and `path=packages/foo.zip` ([Packages](Packages)).
 
-**Update NEMESIS:** `type=update` and `path=` the update zip ([04](04-Install-and-Uninstall)).
+**Update NEMESIS:** `type=update` and `path=` the update zip ([Install and uninstall](Install-and-Uninstall)).
 
-**Package list for the Store:** `type=list` ([05](05-Packages)).
+**Package list for the Store:** `type=list` ([Packages](Packages)).
 
 ---
 

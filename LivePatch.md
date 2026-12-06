@@ -1,4 +1,7 @@
-# LivePatch
+# 🩹 LivePatch
+
+> [!NOTE]
+> LivePatch is part of **NEMESIS 1.17 and later**. It changes stock files without writing `/system`; uninstalling a package restores the stock file.
 
 LivePatch is how the NEMESIS Debugging Execution Interface changes files and properties that ship with the head unit. Nothing under `/system` is rewritten. The patched copy lives on `/data` and is mounted over the stock file. Uninstalling a package unmounts it, and the stock file is in view again.
 
@@ -27,7 +30,7 @@ LivePatch is part of NEMESIS 1.17 and later. The packages `adb.tcp`, `wireless.p
 
 ### 2.1 Install and uninstall
 
-LivePatch packages install and uninstall like any other package, through the Store, the Manager, a USB stick, or `nemesis queue`. See [05 - Packages](05-Packages#53-install-on-the-unit). The LivePatch work runs inside the queue job, and the job row shows what it is doing:
+LivePatch packages install and uninstall like any other package, through the Store, the Manager, a USB stick, or `nemesis queue`. See [Packages](Packages#53-install-on-the-unit). The LivePatch work runs inside the queue job, and the job row shows what it is doing:
 
 | Status | Meaning |
 |--------|---------|
@@ -76,7 +79,7 @@ nemesis prop del <key>
 
 ## 3. Writing a LivePatch package
 
-A LivePatch package is a normal package (see [05 - Packages](05-Packages)) whose `NEMESIS.data` has one or more of the sections below. They can be mixed with `[app.N]`, `[service.N]` and hooks. Hooks no longer need to copy or restore live files.
+A LivePatch package is a normal package (see [Packages](Packages)) whose `NEMESIS.data` has one or more of the sections below. They can be mixed with `[app.N]`, `[service.N]` and hooks. Hooks no longer need to copy or restore live files.
 
 `N` runs from 1 to 99. Steps run in section order.
 
@@ -246,7 +249,7 @@ value=0
 restart=adbd
 ```
 
-Build and install it the same way as any other package (see [05 - Packages](05-Packages#52-zip)).
+Build and install it the same way as any other package (see [Packages](Packages#52-zip)).
 
 ### 3.7 Rules
 

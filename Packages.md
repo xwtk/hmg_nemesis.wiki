@@ -1,8 +1,11 @@
-# NEMESIS packages
+# 📦 NEMESIS packages
+
+> [!NOTE]
+> This page assumes NEMESIS is already on the unit.
 
 NEMESIS is the head unit’s **Debugging Execution Interface**. A **package** is a zip you install through that interface so tools, daemons, and optional APKs live under `/data/nemesis/apps/<id>/` and can be started, launched, or removed without flashing the system image again.
 
-This document assumes NEMESIS is already on the unit. USB install of a zip uses `NEMESIS.data` with `type=install` (see [06](06-Run-Scripts) for execute vs install). Opening Manager is `type=open` ([03](03-Debugging-Execution-Interface)).
+This document assumes NEMESIS is already on the unit. USB install of a zip uses `NEMESIS.data` with `type=install` (see [Run scripts](Run-Scripts) for execute vs install). Opening Manager is `type=open` ([Debugging Execution Interface](Debugging-Execution-Interface)).
 
 ---
 
@@ -44,9 +47,9 @@ Same `id` already installed → **update** (Yes/No in Manager when Android is up
 | `postinstall` | no | Script run **after** copy, APK install, and service register; cwd = `/data/nemesis/apps/<id>` |
 | `preuninstall` | no | Script run after services are stopped, before APKs/`rm` |
 | `postuninstall` | no | Copied to tmp then run so it still exists after the tree is deleted |
-| `livepatch-first` | no | `1`: this package's `[file.N]` outputs go under every other package's LivePatch steps. For tools that manage files themselves. See [09 - LivePatch](09-LivePatch#38-tools-that-manage-files-themselves-livepatch-first). |
+| `livepatch-first` | no | `1`: this package's `[file.N]` outputs go under every other package's LivePatch steps. For tools that manage files themselves. See [LivePatch](LivePatch#38-tools-that-manage-files-themselves-livepatch-first). |
 
-A package may also carry `[patch.N]`, `[file.N]` and `[prop.N]` sections to change stock files and properties without writing `/system`. See [09 - LivePatch](09-LivePatch).
+A package may also carry `[patch.N]`, `[file.N]` and `[prop.N]` sections to change stock files and properties without writing `/system`. See [LivePatch](LivePatch).
 
 All listed scripts run as **root** (or `system` if you set `uid=system` on a service; hooks themselves use root).
 
@@ -190,7 +193,7 @@ Before installing or updating from a USB drive or the Package Store, NEMESIS Man
 
 Worked examples in the source tree: `examples/package-hello/`, `examples/package-hello-v2/` (`mode=background` on v2), `packages/usb-handler/`, `packages/adb-tcp/`, `packages/wireless-projection/`.
 
-Packages that change files or properties already on the head unit (`adb.tcp`, `wireless.projection`, `voicehandler.vr-gates`, `carplay.session`, `enhanced.projection`) do it with LivePatch: `[patch.N]`, `[file.N]` and `[prop.N]` sections in `NEMESIS.data`. `/system` is not written, and no hook backs up or restores live files. See [09 - LivePatch](09-LivePatch). Their 1.x releases edited `/system` in place and kept a copy in `/data/nemesis/backup/<id>/`. The 2.x `preinstall` refuses to install while that backup exists, so uninstall the 1.x copy first. `carplay.session` is built for firmware 260507. `projection.tbt` is deprecated and removed; `enhanced.projection` covers it.
+Packages that change files or properties already on the head unit (`adb.tcp`, `wireless.projection`, `voicehandler.vr-gates`, `carplay.session`, `enhanced.projection`) do it with LivePatch: `[patch.N]`, `[file.N]` and `[prop.N]` sections in `NEMESIS.data`. `/system` is not written, and no hook backs up or restores live files. See [LivePatch](LivePatch). Their 1.x releases edited `/system` in place and kept a copy in `/data/nemesis/backup/<id>/`. The 2.x `preinstall` refuses to install while that backup exists, so uninstall the 1.x copy first. `carplay.session` is built for firmware 260507. `projection.tbt` is deprecated and removed; `enhanced.projection` covers it.
 
 `enhanced.projection` 3.x is being split into packages that stack:
 
@@ -271,7 +274,7 @@ A `reboot` from a hook while a job runs does not reboot. It is held until the qu
 nemesis uninstall my.tool
 ```
 
-Uninstall runs `preuninstall` in `/data/nemesis/apps/<id>/`, removes that package's APKs and services, runs `postuninstall` if the package lists one, then deletes the package directory. A LivePatch package's mounts and props are removed as part of the same queue job (see [09 - LivePatch](09-LivePatch)).
+Uninstall runs `preuninstall` in `/data/nemesis/apps/<id>/`, removes that package's APKs and services, runs `postuninstall` if the package lists one, then deletes the package directory. A LivePatch package's mounts and props are removed as part of the same queue job (see [LivePatch](LivePatch)).
 
 Locked packages print `package is locked` and stay. Wipe NEMESIS removes everything, including locked. If `preuninstall` or `pm uninstall` fails, the package stays, its services are started again, and the exit code is 5. `--force` carries on past that failure.
 
