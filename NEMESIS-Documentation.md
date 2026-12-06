@@ -1,5 +1,3 @@
-# NEMESIS
-
 Own your car, to its fullest.
 
 Browse and download packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store). The [NEMESIS website](https://xwtk.cloud/services/nemesis) also has the Discord link.
