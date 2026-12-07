@@ -36,7 +36,7 @@ The full format and the builder are in [Packages](Packages).
 
 ### 3. Test It on a Head Unit
 
-Install it from a USB drive, use it, then uninstall it. The unit should be back exactly as it was.
+Install it from a USB drive, use it, then uninstall it. Check that the unit is back exactly as it was.
 
 ### 4. Open the Portal
 
