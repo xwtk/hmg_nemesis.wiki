@@ -243,6 +243,11 @@ Read about NEMESIS — what it exploits, what it features, and how to use it.
 | [Packages](Packages) | Installable packages: metadata, layout, builder, lifecycle. |
 | [Run scripts](Run-Scripts) | USB `NEMESIS.sh` / `type=execute`: when they run and how to write them. |
 | [LivePatch](LivePatch) | Patching stock files and properties without writing `/system`: features, usage, and how to write a LivePatch package. |
+
+### NEMESIS Native Packages
+
+| Page | Contents |
+|------|----------|
 | [Phone Projection](Phone-Projection) | Wireless CarPlay, Android Auto, Turn-by-Turn, EV Routing and CarPlay Ultra: the packages, their repositories, install order, and how to report a problem. |
 
 ### Store &amp; publishing

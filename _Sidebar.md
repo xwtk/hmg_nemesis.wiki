@@ -18,7 +18,7 @@
 - [Run scripts](Run-Scripts)
 - [LivePatch](LivePatch)
 
-**Phone projection**
+**NEMESIS Native Packages**
 - [Phone Projection](Phone-Projection)
 
 **Store &amp; publishing**
