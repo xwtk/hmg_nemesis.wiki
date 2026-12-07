@@ -200,7 +200,7 @@ Packages that change files or properties already on the head unit (`adb.tcp`, `w
 - `projection.carplay-aa` (Wireless CarPlay and Improved Android Auto) is the base.
 - `projection.turn-by-turn` (Turn-by-Turn Navigation Projection) needs the base.
 - `projection.wifi-recovery` (Phone Projection after Wi-Fi Use) needs only the base.
-- `projection.ev-routing` (EV Routing) and `projection.carplay-ultra` (CarPlay Ultra) are add-ons on the base.
+- `projection.ev-routing` (EV Routing) and `projection.carplay-ultra` (CarPlay Ultra, experimental, only confirmed on the Ioniq 6) are add-ons on the base.
 
 Each one ports on the output of the one below it. None of them installs next to `enhanced.projection` 3.x, so uninstall that first. The full set, with each package's repository, is on [Phone Projection](Phone-Projection).
 

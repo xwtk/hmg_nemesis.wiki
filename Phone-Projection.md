@@ -16,8 +16,11 @@ Wireless CarPlay, a steadier Android Auto, directions on the cluster and HUD, an
 | Turn-by-Turn Navigation Projection | `projection.turn-by-turn` | The next turn, distance, lanes and arrival from CarPlay and Android Auto navigation, on the cluster and HUD. | `projection.carplay-aa` | [xwtk/projection.turn-by-turn](https://github.com/xwtk/projection.turn-by-turn) |
 | Phone Projection after Wi-Fi Use | `projection.wifi-recovery` | Joining a Wi-Fi network turns off the hotspot wireless CarPlay and Android Auto use. With this, it comes back once Wi-Fi is off. | `projection.carplay-aa` | [xwtk/projection.wifi-recovery](https://github.com/xwtk/projection.wifi-recovery) |
 | EV Routing | `projection.ev-routing` | The car's battery level and charging stops in Apple Maps (CarPlay) and Google Maps (Android Auto). Warms the battery on the way to a fast charger. | `projection.carplay-aa` | [xwtk/projection.ev-routing](https://github.com/xwtk/projection.ev-routing) |
-| CarPlay Ultra | `projection.carplay-ultra` | The car's climate controls, the vehicle panel and themes in CarPlay. Needs iOS 26 or later. Made for the Ioniq 6. | `projection.carplay-aa` | [xwtk/projection.carplay-ultra](https://github.com/xwtk/projection.carplay-ultra) |
+| CarPlay Ultra (experimental) | `projection.carplay-ultra` | The car's climate controls, the vehicle panel and themes in CarPlay. Needs iOS 26 or later. Only confirmed to work on the Ioniq 6. | `projection.carplay-aa` | [xwtk/projection.carplay-ultra](https://github.com/xwtk/projection.carplay-ultra) |
 | Enhanced Phone Projection (EPP) 4 | `enhanced.projection` | The control app: each feature and add-on on or off, its status, and logs to USB. | `projection.carplay-aa`, `projection.turn-by-turn`, `projection.wifi-recovery` | [xwtk/enhanced.projection](https://github.com/xwtk/enhanced.projection) |
+
+> [!WARNING]
+> CarPlay Ultra is experimental. It is only confirmed to work on the Ioniq 6. If it causes problems, turn it off in the EPP app or uninstall `projection.carplay-ultra`.
 
 Build and test tools for EV Routing and CarPlay Ultra are in [xwtk/projection-tools](https://github.com/xwtk/projection-tools). How an add-on plugs into EPP is in [enhanced.projection's ADDONS.md](https://github.com/xwtk/enhanced.projection/blob/main/ADDONS.md).
 
