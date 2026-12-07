@@ -191,17 +191,18 @@ Scripts must be `#!/system/bin/sh` and toolbox-only. Prefer `nemesis remount rw`
 
 Before installing or updating from a USB drive or the Package Store, NEMESIS Manager asks the user to confirm a package that may get past LivePatch: with descriptor `version` 1.2 or earlier, a script line with `remount rw`; from 1.3, a `remount` line with `--bypass-livepatch`. Comment lines, `.md`, `.txt`, `.html` and `.data` files, and binaries are not read. `nemesis pkg-info <zip>` shows the result as `syswrite=1`. `nemesis install` on the command line does not ask, and neither does an update from a stick while Android is down.
 
-Worked examples in the source tree: `examples/package-hello/`, `examples/package-hello-v2/` (`mode=background` on v2), `packages/usb-handler/`, `packages/adb-tcp/`, `packages/wireless-projection/`.
+Worked examples in the source tree: `examples/package-hello/`, `examples/package-hello-v2/` (`mode=background` on v2), `packages/usb-handler/`, `packages/adb-tcp/`. `wireless.projection` is now in its own repository, [xwtk/wireless.projection](https://github.com/xwtk/wireless.projection).
 
 Packages that change files or properties already on the head unit (`adb.tcp`, `wireless.projection`, `voicehandler.vr-gates`, `carplay.session`, `enhanced.projection`) do it with LivePatch: `[patch.N]`, `[file.N]` and `[prop.N]` sections in `NEMESIS.data`. `/system` is not written, and no hook backs up or restores live files. See [LivePatch](LivePatch). Their 1.x releases edited `/system` in place and kept a copy in `/data/nemesis/backup/<id>/`. The 2.x `preinstall` refuses to install while that backup exists, so uninstall the 1.x copy first. `carplay.session` is built for firmware 260507. `projection.tbt` is deprecated and removed; `enhanced.projection` covers it.
 
-`enhanced.projection` 3.x is being split into packages that stack:
+`enhanced.projection` 3.x is split into packages that stack (EPP 4 is only the control app):
 
 - `projection.carplay-aa` (Wireless CarPlay and Improved Android Auto) is the base.
 - `projection.turn-by-turn` (Turn-by-Turn Navigation Projection) needs the base.
 - `projection.wifi-recovery` (Phone Projection after Wi-Fi Use) needs only the base.
+- `projection.ev-routing` (EV Routing) and `projection.carplay-ultra` (CarPlay Ultra) are add-ons on the base.
 
-Each one ports on the output of the one below it. None of them installs next to `enhanced.projection` 3.x, so uninstall that first.
+Each one ports on the output of the one below it. None of them installs next to `enhanced.projection` 3.x, so uninstall that first. The full set, with each package's repository, is on [Phone Projection](Phone-Projection).
 
 ### 5.2 Zip
 

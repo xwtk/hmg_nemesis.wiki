@@ -18,6 +18,9 @@
 - [Run scripts](Run-Scripts)
 - [LivePatch](LivePatch)
 
+**Phone projection**
+- [Phone Projection](Phone-Projection)
+
 **Store &amp; publishing**
 - [Cloud Store API](Cloud-Store-API)
 - [Submit a package](Submit-a-Package)
