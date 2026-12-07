@@ -64,6 +64,9 @@ Before Apple Maps uses the car's battery, it needs a one-time setup on the iPhon
 
 That's it. The prompt only appears the first time.
 
+> [!NOTE]
+> If the setup prompt never appears, or Apple Maps doesn't pick up the car's EV data, unpair the iPhone from the head unit and pair it again. CarPlay sends the EV flags on a fresh pairing, so re-pairing makes Apple Maps pick them up.
+
 ### 3.3 Which Cars
 
 EV Routing reads the car's own data: its model name, battery capacity, and the charge ports for the head unit's market. It only works on an EV or plug-in hybrid that reports its battery capacity. After the head unit starts, CarPlay can wait up to 2 minutes for that data.
