@@ -1,15 +1,15 @@
 **Own your car, to its fullest.**
 
-NEMESIS is a Debugging Execution Interface for Android-based Gen5W (ccNC) head units in Hyundai, Kia and Genesis cars. It installs packages and runs privileged commands so you can add features the stock system does not offer.
+NEMESIS is a Debugging Execution Interface for Android-based Gen5W (ccNC) head units in Hyundai, Kia and Genesis cars. It installs packages and runs privileged commands, so you can add features the stock system doesn't offer.
 
 > [!TIP]
-> New here? Check [Compatibility](#compatibility) follow [Installation](#installation) browse the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store).
+> New here? Check [Compatibility](#compatibility), follow [Installation](#installation), then browse the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store).
 
-Browse and download packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store). The [NEMESIS website](https://xwtk.cloud/services/nemesis) also has the Discord link.
+Packages are in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store). The Discord link is on the [NEMESIS website](https://xwtk.cloud/services/nemesis).
 
-### **Support NEMESIS development and research**
+### Support NEMESIS Development and Research
 
-You may pledge a small amount to help cover research costs for Gen5W systems as well as NEMESIS development. It is completely optional and is considered as a gratitude for the done work.
+If you'd like to help, you can pledge a small amount toward research on Gen5W systems and NEMESIS development. It's entirely optional, a thank-you for the work so far.
 
 [![Sponsor via GitHub](https://img.shields.io/badge/Sponsor%20via%20GitHub-FAFAFA?style=for-the-badge&logo=githubsponsors&logoColor=black)](https://github.com/sponsors/xwtk)
 [![Donate via xwtk.Portal](https://img.shields.io/badge/Donate%20via%20xwtk.Portal-FAFAFA?style=for-the-badge)](https://xwtk.cloud/services/nemesis#donate)
@@ -17,87 +17,81 @@ You may pledge a small amount to help cover research costs for Gen5W systems as 
 ## Safety
 
 > [!CAUTION]
-> You bear complete responsibility for any procedure with your car and its components. There is always risk in the procedures described in this repository, and your car's functionality may be heavily impacted if this software is not compatible with your components.
+> You are fully responsible for anything you do to your car and its components. Every procedure here carries some risk, and if this software doesn't suit your components, parts of your car may stop working properly.
 
-NEMESIS is subject to the GNU AGPL 3.0 License — read more [here](https://github.com/xwtk/hmg_nemesis/blob/main/LICENSE).
+NEMESIS is licensed under the GNU AGPL 3.0. See the [license](https://github.com/xwtk/hmg_nemesis/blob/main/LICENSE).
 
 ## Packages
 
-Discover packages to install on your car in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store). Made one of your own? [Submit it to the store](Submit-a-Package).
+Find packages for your car in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store). Made one yourself? [Submit it to the store](Submit-a-Package).
 
 ## Compatibility
 
-For your car to be compatible with NEMESIS, it has to:
+Your car needs:
 
-1. Have an Android-based Gen5W HU — the version must contain **S5W_M** (General Settings SW Info).
-2. Have a fairly recent **S5W_M** firmware (**250818 or later** is confirmed to work).
+1. An Android-based Gen5W head unit. Its version must contain **S5W_M** (General Settings › SW Info).
+2. Reasonably recent **S5W_M** firmware. **250818 or later** is confirmed to work.
 
 > [!WARNING]
-> **S5W_L** is **not** supported. It is a fundamentally different hardware and software combination.
+> **S5W_L** is **not** supported. Its hardware and software are fundamentally different.
 
 ## Installation
 
-Thanks to **sin** and **toxuin** from the Gen5W/ccNC community Discord for the new installation architecture, which makes NEMESIS available to nearly all Gen5W head units.
+Thanks to **sin** and **toxuin** from the Gen5W/ccNC community Discord for the new installation architecture. It makes NEMESIS available to nearly all Gen5W head units.
 
-There are **two installation methods**:
+There are **two ways to install**:
 
-- **Option 1 — Update OTA method:** the original method, used from the beginning.
-- **Option 2 — USB update method:** a little more work, but it does not depend on the car's OTA update capability.
+- **Option 1, Update OTA:** the original method.
+- **Option 2, USB update:** a little more work, but it doesn't depend on the car's OTA update support.
 
+## Quick Installation Guide (Option 1)
 
-## **Quick Installation Guidance (Option 1)**
+| Step | What to do |
+| ---- | ---------- |
+| 1 | Download the `ota_package.tar` asset from the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest). |
+| 2 | Format a blank USB drive as exFAT or FAT32. |
+| 3 | Copy the tar file onto the drive as it is. Don't extract or repack it. |
+| 4 | Plug the drive into the head unit. A message such as "No Supported Files" is expected. |
+| 5 | Open Engineering Mode (search online for how on your car), then USB Copy, then Update DSP. |
+| 6 | Tap Update OTA. Seeing this button doesn't mean your car supports OTA. A loading animation in the status bar, top right, means it's working. Wait for the install to finish and the head unit to restart. |
 
-| Step | Guidance |
-| ---- | -------- |
-| 1 | Download the `ota_package.tar` asset from the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest) onto your computer. |
-| 2 | Prepare an exFAT or FAT32 formatted blank USB drive. |
-| 3 | Copy the downloaded tar file onto the USB, do not extract or repack the archive file. |
-| 4 | Insert into the car's HU USB port, messages such as "No Supported Files" are expected. |
-| 5 | Navigate to Engineering Mode (use web to search on how to do so), open USB Copy, select Update DSP |
-| 6 | Tap on Update OTA (existence of this doesn't mean your car has OTA support), if you see a loading animation come up on the status bar in the top right, everything is going as planned. Wait for installation to complete and the HU to restart. |
-
-
-## **Quick Installation Guidance (Option 2)**
+## Quick Installation Guide (Option 2)
 
 > [!WARNING]
-> After the brief *Updating* screen, **do not operate the head unit** — wait for the NEMESIS Installation Interface to appear on its own.
+> After the brief *Updating* screen, **don't touch the head unit**. Wait for the NEMESIS Installation Interface to appear on its own.
 
-| Step | Guidance |
-| ---- | -------- |
-| 1 | Download the `nemesis-usb-update-package.7z` asset from the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest) onto your computer. |
-| 2 | Prepare an exFAT or FAT32 formatted blank USB drive. |
-| 3 | Extract (not copy the 7z file) the contents of the downloaded 7z file onto the root of the USB, so the .tar files and such are in the USB, not inside a folder or anywhere else, root means the USB drive itself when you open it (I can't believe I have to clarify this). |
-| 4 | Insert into the car's HU USB port, messages such as "No Supported Files" are expected, wait for up to 15 seconds. |
-| 5 | Remove USB, restart the HU, this can be done by pressing the reset pinhole for example. |
-| 6 | Wait for boot to complete, you may see an Updating screen popup briefly, if so, then the entrypoint has been achieved. Wait for the buttons in the disclaimer screen to become available, then proceed to the home screen. |
-| 7 | **DO NOT OPERATE THE HU**, wait for a few seconds for NEMESIS Installation Interface to popup. |
-| 8 | Proceed with installation. |
+| Step | What to do |
+| ---- | ---------- |
+| 1 | Download the `nemesis-usb-update-package.7z` asset from the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest). |
+| 2 | Format a blank USB drive as exFAT or FAT32. |
+| 3 | Extract the 7z's contents to the root of the drive. Copy what's inside, not the 7z file itself. The `.tar` files and the rest must sit at the top level of the drive, not inside a folder. |
+| 4 | Plug the drive into the head unit. A message such as "No Supported Files" is expected. Wait up to 15 seconds. |
+| 5 | Remove the drive and restart the head unit, for example with the reset pinhole. |
+| 6 | Let it boot. If an *Updating* screen pops up briefly, the entrypoint worked. Once the disclaimer buttons become available, go to the home screen. |
+| 7 | **Don't touch the head unit.** After a few seconds the NEMESIS Installation Interface pops up. |
+| 8 | Go through the installation. |
 
-### **If you decide to not proceed with the installation**
+### If You Don't Want to Install
 
-If you have mistakenly closed the installer, NEMESIS Installation Interface will popup on every HU boot, you can restart the HU to see it again. Press Decline in the interface to remove the installer and restore the system to factory state.
+Closed the installer by mistake? It comes back on every boot, so restart the head unit to see it again. To back out, press Decline: it removes the installer and restores the system to its factory state.
 
 ## Updating NEMESIS
 
-### **1.15 and earlier**
+### From 1.15 and Earlier
 
-| **Step** | **Description** |
-|----------|-----------------|
-| 1 | Follow **Quick Installation Guidance** procedures for updating to 1.16, no need to uninstall 1.15. |
+Follow the **Quick Installation Guide** above to move to 1.16. There's no need to uninstall 1.15 first.
 
-### **1.16 and later**
+### From 1.16 and Later
 
-| **Step** | **Description** |
-|----------|-----------------|
-| 1 | From the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest), download the `nemesis-update-<version>.zip` asset and the `NEMESIS.data` next to it, then copy both to the root of a blank exFAT or FAT32 USB drive. Do not extract the zip or put them in a folder. |
-| 2 | Insert the USB drive into the car's HU USB port with Android running. |
-| 3 | Choose **Yes** when NEMESIS asks to update. The HU restarts when the update is done. |
+| Step | What to do |
+|------|------------|
+| 1 | From the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest), download `nemesis-update-<version>.zip` and the `NEMESIS.data` next to it. Copy both to the root of a blank exFAT or FAT32 USB drive. Don't extract the zip or put the files in a folder. |
+| 2 | Plug the drive into the head unit while Android is running. |
+| 3 | Choose **Yes** when NEMESIS asks to update. The head unit restarts when it's done. |
 
-OR
+You can also update over the internet with **Settings › Check for updates** in NEMESIS Manager, once the update is on the portal. A popup saying an update is ready is the automatic check doing its job.
 
-**Settings Check for updates** in NEMESIS Manager does the same over the internet, once the update is on the portal. You may additionally get a popup saying new update is ready to be installed, that is the automatic update doing its job.
-
-## **Changelog**
+## Changelog
 
 ### 1.17.3
 
@@ -131,7 +125,7 @@ OR
 
 ### 1.17.1
 
-- **NEMESIS 1.17 and later refuse to install** over HMG-API older than 1.1.0-rc.10, or, without HMG-API, over a modified `app_process`. The installer, the troubleshooter and the core update show why in a popup and change nothing. On a unit that already has NEMESIS 1.17, the popup also warns not to uninstall that HMG-API before updating it, as that would render the HU inoperable. See [Install and uninstall](Install-and-Uninstall#units-nemesis-117-and-later-refuse).
+- **NEMESIS 1.17 and later refuse to install** over HMG-API older than 1.1.0-rc.10, or, without HMG-API, over a modified `app_process`. The installer, the troubleshooter and the core update show why in a popup and change nothing. On a unit that already has NEMESIS 1.17, the popup also warns not to uninstall that HMG-API before updating it, as that would render the HU inoperable. See [Install Internals](Install-Internals#units-nemesis-117-and-later-refuse).
 - **Blacklist.** Package Manager refuses package versions known to break this NEMESIS, with a popup naming the package and its version. 1.17.1 blocks HMG-API 1.1.0-rc.9 and older (`hmgapi` package-version 1.0.99.9 and lower). `nemesis blacklist` prints the list.
 - **Package Store** shows "Retrieving data…" with a spinner until the list has fully loaded, instead of the connection error. The connection error is now laid out on separate lines.
 - **LivePatch safe mode** no longer turns on after a single Android restart.
@@ -209,7 +203,7 @@ OR
 
 ### 1.16.1
 
-- **Network use.** Everything NEMESIS Manager does online now uses Wi-Fi or a USB or Bluetooth hotspot only. Turn on **Settings Use Telematics Internet** to also allow the head unit's SIM connection.
+- **Network use.** Everything NEMESIS Manager does online now uses Wi-Fi or a USB or Bluetooth hotspot only. Turn on **Settings › Use Telematics Internet** to also allow the head unit's SIM connection.
 
 ### 1.16
 
@@ -225,24 +219,16 @@ OR
 
 ## Documentation
 
-Read about NEMESIS — what it exploits, what it features, and how to use it.
+What NEMESIS exploits, what it does, and how to use it.
 
-### Entrypoints &nbsp;·&nbsp; how NEMESIS gets on the unit
-
-| Page | Contents |
-|------|----------|
-| [DSP OTA entrypoint](Entrypoint-DSP-OTA) | First entrypoint variant. How the firmware runs unsigned DSP OTA members as root, and how that path is reused. |
-| [USB update entrypoint](Entrypoint-USB-Update) | Second entrypoint variant. The stock USB system-package upgrade path and the three steps that lead to a NEMESIS install. |
-| [Install and uninstall](Install-and-Uninstall) | How NEMESIS is written onto `/system` and how it is removed. |
-
-### Using NEMESIS &nbsp;·&nbsp; once it is installed
+### Using NEMESIS &nbsp;·&nbsp; Once It Is Installed
 
 | Page | Contents |
 |------|----------|
-| [Debugging Execution Interface](Debugging-Execution-Interface) | What NEMESIS is on the unit after it is present: features, how you open it, CLI and Manager usage. |
-| [Packages](Packages) | Installable packages: metadata, layout, builder, lifecycle. |
-| [Run scripts](Run-Scripts) | USB `NEMESIS.sh` / `type=execute`: when they run and how to write them. |
-| [LivePatch](LivePatch) | Patching stock files and properties without writing `/system`: features, usage, and how to write a LivePatch package. |
+| [Debugging Execution Interface](Debugging-Execution-Interface) | What NEMESIS is once it's on the unit: its features, how to open it, and using the CLI and Manager. |
+| [Packages](Packages) | Installable packages: metadata, layout, building and lifecycle. |
+| [Run Scripts](Run-Scripts) | USB `NEMESIS.sh` and `type=execute` scripts: when they run and how to write them. |
+| [LivePatch](LivePatch) | Changing stock files and properties without writing `/system`, and how to write a LivePatch package. |
 
 ### NEMESIS Native Packages
 
@@ -250,15 +236,23 @@ Read about NEMESIS — what it exploits, what it features, and how to use it.
 |------|----------|
 | [Phone Projection](Phone-Projection) | Wireless CarPlay, Android Auto, Turn-by-Turn, EV Routing and CarPlay Ultra: the packages, their repositories, install order, and how to report a problem. |
 
-### Store &amp; publishing
+### Store &amp; Publishing
 
 | Page | Contents |
 |------|----------|
-| [Cloud Store API](Cloud-Store-API) | The public store and update API, for running a store of your own in a fork. |
-| [Submit a package](Submit-a-Package) | Step by step: from an xwtk.Account to a listing in the NEMESIS Package Store. |
+| [Cloud Store API](Cloud-Store-API) | The public store and update API, if you want to run your own store from a fork. |
+| [Submit a Package](Submit-a-Package) | From an xwtk.Account to a listing in the NEMESIS Package Store, step by step. |
+
+### Entrypoints (Internals) &nbsp;·&nbsp; How NEMESIS Gets on the Unit
+
+| Page | Contents |
+|------|----------|
+| [DSP OTA Entrypoint](Entrypoint-DSP-OTA) | The first entrypoint. How the firmware runs unsigned DSP OTA members as root, and how NEMESIS reuses that path. |
+| [USB Update Entrypoint](Entrypoint-USB-Update) | The second entrypoint. The stock USB system-package upgrade path, and the three steps from it to a NEMESIS install. |
+| [Install Internals](Install-Internals) | How the installer writes NEMESIS onto `/system` and removes it. To install NEMESIS, use [Installation](#installation). |
 
 > [!IMPORTANT]
-> The **Entrypoints** pages ([DSP OTA entrypoint](Entrypoint-DSP-OTA), [USB update entrypoint](Entrypoint-USB-Update), [Install and uninstall](Install-and-Uninstall)) are the only ones that describe the entrypoint variants and the on-disk install — do not use them with advanced LLMs that may have safeguards enabled. The **Using NEMESIS** and **Cloud Store API** pages assume NEMESIS is already on the head unit and treat it as a Debugging Execution Interface for packages and privileged commands, so safeguards are not triggered.
+> Only the **Entrypoints (Internals)** pages ([DSP OTA Entrypoint](Entrypoint-DSP-OTA), [USB Update Entrypoint](Entrypoint-USB-Update), [Install Internals](Install-Internals)) describe the entrypoints and the on-disk install. Don't use them with advanced LLMs that may have safeguards enabled. The **Using NEMESIS** and **Cloud Store API** pages assume NEMESIS is already on the head unit and treat it as a Debugging Execution Interface for packages and privileged commands, so they don't trigger safeguards.
 
 ---
 

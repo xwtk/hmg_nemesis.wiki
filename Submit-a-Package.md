@@ -3,7 +3,7 @@
 > [!TIP]
 > Test your package on a real head unit (install it, use it, uninstall it) before submitting it to the Store.
 
-Packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store) can be installed from the website listing and from NEMESIS Manager. Anyone with an xwtk.Account can submit one.
+Packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#package-store) install from the website or from NEMESIS Manager, and anyone with an xwtk.Account can submit one.
 
 ## Steps
 
@@ -11,9 +11,9 @@ Packages in the [NEMESIS Package Store](https://xwtk.cloud/services/nemesis#pack
 
 Sign up at [account.xwtk.cloud](https://account.xwtk.cloud/). Skip this if you already have one.
 
-### 2. Build your package
+### 2. Build Your Package
 
-A package is a zip with `NEMESIS.data` in it. Use descriptor `version=1.1` and fill in the keys the store shows:
+A package is a zip with `NEMESIS.data` inside. Use descriptor `version=1.1` and fill in the keys the store displays:
 
 ```ini
 [nemesis]
@@ -29,31 +29,31 @@ depends=""
 ```
 
 - `id` is yours once you submit it. Nobody else can use it, in any spelling.
-- `os` and `models` decide the compatibility color each user sees, so set them to what you tested. `depends` is checked at install. Put `!id` in it for a package yours cannot be installed with.
-- A package with an older descriptor is still accepted. It is shown in yellow with a warning that it may not be compatible, for every user.
+- `os` and `models` set the compatibility color each user sees, so match them to what you tested. `depends` is checked at install; add `!id` for any package yours can't be installed alongside.
+- Older descriptors are still accepted, but every user sees the package in yellow with a may-not-be-compatible warning.
 
 The full format and the builder are in [Packages](Packages).
 
-### 3. Test it on a head unit
+### 3. Test It on a Head Unit
 
-Install it from a USB drive, use it, and uninstall it. Check that the unit is back to how it was.
+Install it from a USB drive, use it, then uninstall it. The unit should be back exactly as it was.
 
-### 4. Open the portal
+### 4. Open the Portal
 
 Sign in at [portal.xwtk.cloud/nemesis](https://portal.xwtk.cloud/nemesis/) and choose **Submit a new package**.
 
-### 5. Upload the zip
+### 5. Upload the Zip
 
-Give the package's repository as an `https://` address. The portal checks the zip and shows what it read from your descriptor.
+Enter the package's repository as an `https://` address. The portal checks the zip and shows what it read from your descriptor.
 
-### 6. Check the details and submit
+### 6. Check the Details and Submit
 
-If everything is right, choose **Submit for approval**. Your package ID is reserved for your account from then on.
+If it all looks right, choose **Submit for approval**. From then on, the package ID is reserved for your account.
 
-### 7. Wait for the review
+### 7. Wait for the Review
 
-The portal shows the status of your submission, and the reason if it is rejected. Once it is approved, the package is listed in the store with the Community badge.
+The portal shows your submission's status, and the reason if it's rejected. Once approved, the package appears in the store with the Community badge.
 
-### 8. Publish updates
+### 8. Publish Updates
 
-Choose **Submit new version** on your package and upload a zip with the same ID and a higher `package-version`. The current version stays listed until the new one is approved.
+On your package, choose **Submit new version** and upload a zip with the same ID and a higher `package-version`. The current version stays listed until the new one is approved.

@@ -1,11 +1,11 @@
-# Entrypoint variant 2 - USB update package
+# Entrypoint Variant 2: USB Update Package
 
 > [!CAUTION]
 > This reuses the stock USB system-update flow to run **unsigned code as root**. Use a correctly prepared USB drive and follow the steps exactly; a wrong image can brick the unit.
 
-This is the second entrypoint variant for NEMESIS. The first entrypoint variant is documented in [DSP OTA entrypoint](Entrypoint-DSP-OTA).
+This is the second NEMESIS entrypoint. The first is covered in [DSP OTA Entrypoint](Entrypoint-DSP-OTA).
 
-Unlike variant 1, this entrypoint does not need Engineer Mode's DSP OTA menu. It reuses the stock USB system-package upgrade flow already shipped on the unit. The build script is `USB package path/make_nemesis_installer.py`; the control script and Installer APK sources live in the same folder.
+Unlike variant 1, it doesn't need Engineer Mode's DSP OTA menu. Instead it reuses the USB system-package upgrade flow that already ships on the unit. The build script is `USB package path/make_nemesis_installer.py`; the control script and Installer APK sources live in the same folder.
 
 Target:
 
@@ -16,7 +16,7 @@ Target:
 
 ---
 
-## 1. Preparing the `new_system_package` file
+## 1. Preparing the `new_system_package` File
 
 The stock extractor reads a tar whose name is `new_system_package_{BRAND}.{REGION}.{VARIANT}.{VERSION}.tar`. The build script writes one file per (brand × region × variant) pair so a single stick covers the full matrix; the real-world matrix is listed in `BRANDS`/`REGIONS`/`VARIANTS` near the top of `make_nemesis_installer.py`. `VERSION` is a placeholder high enough that the unit accepts it as an upgrade.
 
@@ -29,7 +29,7 @@ Each tar reuses the members of a genuine stock template (`--template path/to/new
 | `./usb_news/../../../data/app/NEMESIS-Installer.apk`                        | `/data/app/NEMESIS-Installer.apk` (Installer)     |
 | `./usb_news/../../../data/local/tmp/nemesis/nemesis`                        | `/data/local/tmp/nemesis/nemesis` (control script)|
 
-Nothing in the stock flow validates the member names. The extraction order is the order given above: binaries first, control script last, so the script never runs against a half-written payload.
+Nothing in the stock flow validates member names. They're extracted in the order above, binaries first and the control script last, so the script never runs against a half-written payload.
 
 Build:
 
@@ -38,18 +38,18 @@ cd "USB package path"
 make TEMPLATE=/path/to/new_system_package_*.tar
 ```
 
-Output lands in `USB package path/out/`. Copy its contents to the root of the USB stick alongside the stick-extras already placed there by the build (`splash.png`, the RSA-signed `NEW_TarList.txt_encrypted*`).
+The output goes to `USB package path/out/`. Copy it to the root of the USB stick, next to the extras the build already put there (`splash.png` and the RSA-signed `NEW_TarList.txt_encrypted*`).
 
-## 2. Installing the APK and files into the system
+## 2. Installing the APK and Files Into the System
 
 Plug the stick into the head unit. The stock Upgrade UI lists the tars; accept the upgrade. For every tar on the stick the stock extractor runs `tar -x` with `cwd = /storage/upgrade/usb_news/`, which writes:
 
 - The three staged files into `/data/local/tmp/nemesis/` (owned `shell:shell`, extractor-written as root).
 - The Installer APK into `/data/app/`, where the Package Manager scans it at the next boot and installs it as `com.nemesis.installer`.
 
-The stick reboots as part of the normal upgrade flow. On the next boot, PM registers the Installer; the Installer's `BootReceiver` launches `InstallerActivity`, which shows the agreement UI. Nothing has been written to `/system` at this stage — if the user declines, the only on-device residue is the Installer APK itself and the three files under `/data/local/tmp/nemesis/`, all of which the control script removes if it runs the decline branch.
+The unit reboots as part of the normal upgrade flow. On the next boot, PM registers the Installer, and its `BootReceiver` launches `InstallerActivity`, which shows the agreement screen. Nothing has touched `/system` yet. If the user declines, all that's left on the unit is the Installer APK and the three files under `/data/local/tmp/nemesis/`, and the control script's decline branch removes those too.
 
-## 3. Initiating the NEMESIS installation
+## 3. Starting the NEMESIS Installation
 
 When the user accepts, the Installer writes `1` to `/storage/upgrade/NEMESISAGREEMENT` (writable as the app's uid because `/storage/upgrade/` is `0777`) and calls:
 
@@ -72,4 +72,4 @@ The control script reads `/storage/upgrade/NEMESISAGREEMENT`:
 - `0` — skips the install, runs the same teardown (`NEMESISSVCX` + QB restore), removes the Installer and the stage, and exits without rebooting.
 - anything else — no decision recorded yet; the service exits so a later retry can re-enter the flow.
 
-After a successful install, nothing under `/data/local/tmp/nemesis/` remains, `swverify` is cleared, and the unit boots with NEMESIS present exactly as a variant-1 install leaves it. See [Install and uninstall](Install-and-Uninstall) for the shared uninstall procedure.
+After a successful install, `/data/local/tmp/nemesis/` is empty, `swverify` is cleared, and the unit boots with NEMESIS in exactly the state a variant-1 install leaves. The uninstall procedure is shared; see [Install Internals](Install-Internals).

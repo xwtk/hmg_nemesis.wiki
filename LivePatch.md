@@ -1,36 +1,36 @@
 # LivePatch
 
 > [!NOTE]
-> LivePatch is part of **NEMESIS 1.17 and later**. It changes stock files without writing `/system`; uninstalling a package restores the stock file.
+> LivePatch is part of **NEMESIS 1.17 and later**.
 
-LivePatch is how the NEMESIS Debugging Execution Interface changes files and properties that ship with the head unit. Nothing under `/system` is rewritten. The patched copy lives on `/data` and is mounted over the stock file. Uninstalling a package unmounts it, and the stock file is in view again.
+LivePatch is how NEMESIS changes the files and properties that ship with the head unit, without rewriting anything under `/system`. The patched copy lives on `/data` and is mounted over the stock file. Uninstall the package and it's unmounted, so the stock file is back in view.
 
-LivePatch is part of NEMESIS 1.17 and later. The packages `adb.tcp`, `wireless.projection`, `voicehandler.vr-gates`, `carplay.session`, `enhanced.projection`, `projection.carplay-aa`, `projection.turn-by-turn`, `projection.wifi-recovery`, `projection.ev-routing` and `projection.carplay-ultra` use it.
+These packages use it: `adb.tcp`, `wireless.projection`, `voicehandler.vr-gates`, `carplay.session`, `enhanced.projection`, `projection.carplay-aa`, `projection.turn-by-turn`, `projection.wifi-recovery`, `projection.ev-routing` and `projection.carplay-ultra`.
 
 ---
 
 ## 1. Features
 
-| Feature | What it means |
+| Feature | What It Means |
 |---------|---------------|
-| No `/system` writes | Stock files stay byte for byte as shipped. The patched copy is bind-mounted over the stock path. A new file (one the firmware does not have) is shown through a stock-directory overlay, and the directory itself is not changed. |
-| Clean rollback | Uninstall unmounts the copy at the next reboot. No backup or restore script is involved. |
-| Properties without `build.prop` | `[prop.N]` sections set system properties at every boot, before zygote starts. `build.prop` is not edited. The stock value comes back when the package is gone. |
-| Boot safety net | The patches are applied by a small wrapper around zygote (`/system/bin/app_process`). If Android fails to come up several times in a row, the next boot runs stock. See [4. Safe mode](#4-safe-mode). |
-| Integrity checks | At boot, each target is checked against the stock file it was built from and against the expected output. If the firmware changed the stock file, or the output on `/data` is damaged, that target stays stock and a repair job is queued. |
-| Chains | Several packages may patch the same file. Each one is applied on top of the one installed before it. Real conflicts are refused at install with a clear reason. |
+| No `/system` writes | Stock files stay exactly as shipped, and the patched copy is bind-mounted over the stock path. A new file (one the firmware doesn't have) appears through an overlay on the stock directory, which itself stays unchanged. |
+| Clean rollback | Uninstall unmounts the copy at the next reboot. There's no backup or restore script. |
+| Properties without `build.prop` | `[prop.N]` sections set system properties on every boot, before zygote starts, without editing `build.prop`. Remove the package and the stock value returns. |
+| Boot safety net | A small wrapper around zygote (`/system/bin/app_process`) applies the patches. If Android fails to come up several times in a row, the next boot runs stock. See [4. Safe Mode](#4-safe-mode). |
+| Integrity checks | At boot, each target is checked against the stock file it was built from and the expected output. If the firmware changed the stock file, or the output on `/data` is damaged, that target stays stock and a repair job is queued. |
+| Chains | Several packages can patch the same file, each on top of the one installed before it. Real conflicts are refused at install, with a clear reason. |
 | Re-port on uninstall | Removing a package from the middle of a chain rebuilds the rest of the chain on stock. The old output stays mounted until the new one is ready. |
-| One reboot for the queue | When the install queue finishes, the Manager counts down a single reboot for every package that changed a file. `[prop.N]` changes apply at once. |
-| Cache | Results are cached on `/data` (100 MB ceiling), so installing the same package again, or the same patch on the same build, is fast. The cache is never written when `/data` is low on space. |
-| Interrupted jobs | A job cut off by a power loss shows up again in the queue. You can resume it, which skips targets that are already done, or delete it. |
+| One reboot for the queue | When the install queue finishes, the Manager counts down one reboot covering every package that changed a file. `[prop.N]` changes apply immediately. |
+| Cache | Results are cached on `/data` (up to 100 MB), so reinstalling a package, or the same patch on the same build, is fast. Nothing is cached when `/data` is low on space. |
+| Interrupted jobs | A job cut off by a power loss reappears in the queue. Resume it (finished targets are skipped) or delete it. |
 
 ---
 
 ## 2. Usage
 
-### 2.1 Install and uninstall
+### 2.1 Install and Uninstall
 
-LivePatch packages install and uninstall like any other package, through the Store, the Manager, a USB stick, or `nemesis queue`. See [Packages](Packages#53-install-on-the-unit). The LivePatch work runs inside the queue job, and the job row shows what it is doing:
+LivePatch packages install and uninstall like any other package: through the Store, the Manager, a USB stick or `nemesis queue` (see [Packages](Packages#53-install-on-the-unit)). The LivePatch work happens inside the queue job, and the job row shows its progress:
 
 | Status | Meaning |
 |--------|---------|
@@ -42,9 +42,9 @@ LivePatch packages install and uninstall like any other package, through the Sto
 | `Adding <file>` | A `[file.N]` replacement or new file |
 | `Re-porting <app>` | Uninstall is rebuilding the rest of a chain |
 
-When the queue is empty, the Manager counts down a reboot: **Restart Now**, or **Later** to apply the change at the next boot. Until then the stock file stays in view.
+Once the queue is empty, the Manager counts down a reboot: **Restart Now**, or **Later** to apply the change at the next boot. Until then, the stock file stays in view.
 
-### 2.2 Install errors
+### 2.2 Install Errors
 
 | Error | Cause |
 |-------|-------|
@@ -57,9 +57,9 @@ When the queue is empty, the Manager counts down a reboot: **Restart Now**, or *
 | `[patch.N]: <target> matches no file` | A required target is missing on this firmware |
 | `<file>: <pkg> already replaces it` | Another package already has a `[file.N]` on the same target |
 | `<file>: a replacement file must come first in the chain (<pkg> changes it)` | A `[file.N]` would go on top of another package's `[patch.N]` |
-| `livepatch-first takes only [file.N] and [prop.N], not [patch.N]` | A `livepatch-first` package has a `[patch.N]` (see 3.8) |
+| `livepatch-first takes only [file.N] and [prop.N], not [patch.N]` | A `livepatch-first` package has a `[patch.N]` (see [3.8](#38-tools-that-manage-files-themselves-livepatch-first)) |
 
-The full tool and porter output is in `livepatch-<id>.log` in the NEMESIS log folder.
+The full tool and porter output goes to `livepatch-<id>.log` in the NEMESIS log folder.
 
 ### 2.3 CLI
 
@@ -77,13 +77,13 @@ nemesis prop del <key>
 
 ---
 
-## 3. Writing a LivePatch package
+## 3. Writing a LivePatch Package
 
-A LivePatch package is a normal package (see [Packages](Packages)) whose `NEMESIS.data` has one or more of the sections below. They can be mixed with `[app.N]`, `[service.N]` and hooks. Hooks no longer need to copy or restore live files.
+A LivePatch package is a normal package (see [Packages](Packages)) with one or more of the sections below in its `NEMESIS.data`. They mix freely with `[app.N]`, `[service.N]` and hooks, and hooks no longer need to copy or restore live files.
 
-`N` runs from 1 to 99. Steps run in section order.
+`N` runs from 1 to 99, and steps run in section order.
 
-### 3.1 `[patch.N]` — change an existing file
+### 3.1 `[patch.N]`: Change an Existing File
 
 | Key | Required | Meaning |
 |-----|----------|---------|
@@ -97,7 +97,7 @@ A LivePatch package is a normal package (see [Packages](Packages)) whose `NEMESI
 | `restart` | no | Comma list of init services to restart when the patch is applied while Android runs (`nemesis livepatch repair`, as for `stop`) |
 | `optional` | no | `1`: skip the section when the target does not exist on this firmware, instead of refusing the install |
 
-### 3.2 `[file.N]` — replace a file or add a new one
+### 3.2 `[file.N]`: Replace a File or Add a New One
 
 | Key | Required | Meaning |
 |-----|----------|---------|
@@ -105,9 +105,9 @@ A LivePatch package is a normal package (see [Packages](Packages)) whose `NEMESI
 | `source` | yes | The file inside the package |
 | `optional` | no | `1`: skip the section when the target cannot be handled on this firmware |
 
-A replacement must be the first step on its target. A `[patch.N]` from another package may still be applied on top of it.
+A replacement must be the first step on its target, though another package's `[patch.N]` can still go on top of it.
 
-### 3.3 `[prop.N]` — set a system property
+### 3.3 `[prop.N]`: Set a System Property
 
 | Key | Required | Meaning |
 |-----|----------|---------|
@@ -115,7 +115,7 @@ A replacement must be the first step on its target. A `[patch.N]` from another p
 | `value` | yes | Value, at most 91 bytes |
 | `restart` | no | Comma list of init services that read the property, restarted when it is set or removed |
 
-### 3.4 The `exec` engine
+### 3.4 The `exec` Engine
 
 LivePatch runs the tool as:
 
@@ -123,15 +123,15 @@ LivePatch runs the tool as:
 <tool> <args> <in> <out>
 ```
 
-- `<in>` is the file to patch: stock, or the output of the package below in the chain. Do not change it.
+- `<in>` is the file to patch: stock, or the output of the package below in the chain. Don't change it.
 - Write the result to `<out>` and nothing else.
-- Exit `0` when `<out>` is written. Exit `10` when `<in>` is already patched, and the file passes through. Any other exit fails the install.
+- Exit `0` once `<out>` is written, or `10` if `<in>` is already patched (the file then passes through). Any other exit code fails the install.
 - The last line the tool prints is shown as the reason.
 - The tool runs as root from the package's own folder, so `args` paths such as `files/x.apk` are relative to the package root.
-- The output must depend only on `<in>` and `<args>`. LivePatch rebuilds the same file again on uninstall re-ports and repairs, and caches it by content.
-- It runs on the head unit: an ARM binary, or a `#!/system/bin/sh` script. That shell is mksh with toolbox. There is no `printf`, `awk`, `sed`, `head`, `tail`, `cut`, `tr`, `find`, `basename` or `busybox`. Use `print -r --`, `read`, `case`, `grep`, `cmp`, `md5`, `cp` and `dd`.
+- The output must depend only on `<in>` and `<args>`. LivePatch rebuilds the file during uninstall re-ports and repairs, and caches it by content.
+- It runs on the head unit, so it's an ARM binary or a `#!/system/bin/sh` script. The shell is mksh with toolbox: no `printf`, `awk`, `sed`, `head`, `tail`, `cut`, `tr`, `find`, `basename` or `busybox`. Use `print -r --`, `read`, `case`, `grep`, `cmp`, `md5`, `cp` and `dd`.
 
-A tool that only accepts the stock file it was built for:
+Here's a tool that only accepts the stock file it was built for:
 
 ```sh
 #!/system/bin/sh
@@ -145,9 +145,9 @@ cp "$src" "$out" || exit 1
 [ -s "$out" ]
 ```
 
-### 3.5 The `dex` engine
+### 3.5 The `dex` Engine
 
-A dex patch is ported onto the app as it is on that unit, so one package can work across firmware builds. Two packages may change different methods of the same app. The pack holds smali, not a finished odex:
+A dex patch is ported onto the app as it exists on that unit, so one package can work across firmware builds, and two packages can change different methods of the same app. The pack holds smali, not a finished odex:
 
 ```text
 <pack>/
@@ -157,7 +157,7 @@ A dex patch is ported onto the app as it is on that unit, so one package can wor
   overrides/<app>/*.smali  per-method bodies for builds the automatic match cannot handle
 ```
 
-The pack is built on a computer with `porter pack`. Porter is the same dex engine NEMESIS runs on the unit, and its source is in `NEMESIS Source/porter/`. It needs a JDK, `d8`, and the Debian `smali`, `baksmali`, `antlr3` and `stringtemplate` jars in `/usr/share/java` (set `JAVA_LIBS` to use another folder). Build it once from `NEMESIS Source/`, then run it through `tools/porter.sh`:
+Packs are built on a computer with `porter pack`. Porter is the same dex engine NEMESIS runs on the unit; its source is in `NEMESIS Source/porter/`. It needs a JDK, `d8`, and the Debian `smali`, `baksmali`, `antlr3` and `stringtemplate` jars in `/usr/share/java` (set `JAVA_LIBS` to use another folder). Build it once from `NEMESIS Source/`, then run it through `tools/porter.sh`:
 
 ```sh
 make porter
@@ -171,11 +171,11 @@ tools/porter.sh pack <src> <out pack dir> <apk dir> <app>...
 | `<src>/overrides/<app>/` | Optional hand-written method bodies |
 | `<apk dir>/<app>.apk` | The stock apk, read for resource ids |
 
-The packer keeps only the changed classes. On the unit, LivePatch matches the package's names to the build it finds, rewrites resource ids, and builds the odex with `dexopt`.
+The packer keeps only the changed classes. On the unit, LivePatch matches the package's names to the build it finds, rewrites resource ids and builds the odex with `dexopt`.
 
-#### Fingerprint packs (metadata 1.3)
+#### Fingerprint Packs (Metadata 1.3)
 
-A smali pack ships the whole stock app in `ref/<app>.zip`. A fingerprint pack ships none of the stock code. It is about a quarter of the size, and it ports exactly like the smali pack it was made from:
+A smali pack ships the whole stock app in `ref/<app>.zip`. A fingerprint pack ships none of the stock code: it's about a quarter of the size, and ports exactly like the smali pack it came from.
 
 ```text
 <pack>/
@@ -193,15 +193,15 @@ tools/porter.sh pack --fp <src> <out pack dir> <apk dir> <app>...
 tools/porter.sh convert <smali pack dir> <out pack dir> <app>...
 ```
 
-A package that carries a fingerprint pack must declare `version=1.3`. NEMESIS older than 1.3 refuses the package rather than failing during the port, and `make_nemesis_package.py` will not build it with a lower version. Both kinds of pack can be used on the same unit, and a package may mix them, one kind per app.
+A package carrying a fingerprint pack must declare `version=1.3`. Older NEMESIS then refuses the package up front instead of failing mid-port, and `make_nemesis_package.py` won't build it with a lower version. Both kinds of pack work on the same unit, and a package can mix them, one kind per app.
 
-The edited methods are still shipped as smali, so anything the patch itself adds or changes can be read from the pack. A method only gets the edit when its body in that build has the same shape as stock, which is the same rule smali packs use. Other bodies need an override, as before.
+Edited methods still ship as smali, so you can read anything the patch adds or changes straight from the pack. As with smali packs, a method only gets the edit when its body on that build has the same shape as stock; other bodies need an override.
 
-#### Builds the pack was not made on (1.17.3)
+#### Builds the Pack Was Not Made On (1.17.3)
 
-A pack is written against one build. On another build, the port can stop for these reasons, and the report says what to fix:
+A pack is written against one build. On another build the port can stop for these reasons, and the report says what to fix:
 
-| Report line | Meaning | What to add |
+| Report Line | Meaning | What to Add |
 |-------------|---------|-------------|
 | `<method>: target body differs from stock (no override <hash>.smali)` | The method the patch edits has another body on this build. | `<hash>.smali`: the whole method as the patch should leave it on this build, written in the pack's names. |
 | `<member> differs` | A member the patch's own lines reference has another body on this build. | An override of the method that references it. |
@@ -209,7 +209,7 @@ A pack is written against one build. On another build, the port can stop for the
 
 From 1.17.3:
 
-- A method that is overridden is no longer checked against the references of the patch's own lines for it, since those lines are not used. The override's references are checked instead, for existence only: it was written for that build.
+- An overridden method is no longer checked against the references in the patch's own lines for it, since those lines aren't used. The override's references are checked instead, for existence only, because it was written for that build.
 - Constants' notes no longer make a body or a reference differ. The unit's baksmali writes a note after some numeric constants (`const v0, 0x3f2b851f    # 0.67f`) where a PC's may not, because the two use different number formatting. A body that only matches without those notes is treated as matching, and an override is found by either hash. Packs keep the hashes they were built with, so nothing has to be rebuilt.
 - An override's constructor calls and `invoke-direct` calls must exist even when the pack's build does not have that member. This covers a class only the target build has, or a name that means a different class there. The override is written in the pack's names, so a name the pack's build also uses is translated to its class on the target. A call that ends up on a member the target class does not declare stops the port with `missing (an override references it)`, instead of building an app that fails when that line runs. An override cannot yet name a class that only the target build has when the pack's build uses that name for another class (#142).
 
@@ -254,13 +254,13 @@ Build and install it the same way as any other package (see [Packages](Packages#
 ### 3.7 Rules
 
 - Targets must be under `/system/`. Paths with `..` are refused.
-- Do not also write the target from a hook. LivePatch owns what is mounted there.
+- Don't also write the target from a hook. LivePatch owns what's mounted there.
 - A folder where a package adds a new file is served through a read-only overlay. Hooks cannot write into it, and neither can a plain `nemesis remount rw`. Put files there with `[file.N]`; a tool that manages files itself uses 3.8. A script outside NEMESIS that must write the real folder runs `nemesis remount rw --bypass-livepatch`, which takes the overlays down until the next `nemesis remount ro` or boot. Prefer LivePatch (`[file.N]`, or 3.8 for a tool) over `--bypass-livepatch` whenever it can do the job: LivePatch doesn't know about a file written to `/system` directly, so safe mode can't boot stock past it, uninstall can't restore it, and no conflict with another package is caught.
 - Packages with descriptor `version` below `1.2` (or none) were written before LivePatch and write `/system` from their hooks. For their hooks a plain `nemesis remount rw` (or `nemesis root -c "mount -o remount,rw /system"`) also takes the overlays down, as `--bypass-livepatch` does, and NEMESIS rebuilds them from the real folders when the hook ends. Packages at `1.2` or newer keep the rule above.
-- A new class or member that collides with one from a package below it is renamed `<name>$nms<pos>`, and renamed back when that package is uninstalled. Do not depend on reflection by the name you added.
-- Test the package on the unit with another package that patches the same target, installed in both orders. Each uninstall must leave the other package working.
+- A new class or member that collides with one from a package below is renamed `<name>$nms<pos>`, and renamed back when that package is uninstalled. Don't rely on reflection by the name you added.
+- Test on the unit alongside another package that patches the same target, installing them in both orders. Each uninstall must leave the other package working.
 
-### 3.8 Tools that manage files themselves (`livepatch-first`)
+### 3.8 Tools That Manage Files Themselves (`livepatch-first`)
 
 A mod manager such as HMG-API builds whole files from its own mods and hands the results to LivePatch instead of writing `/system`. Its package sets this in `[nemesis]`:
 
@@ -278,20 +278,21 @@ livepatch-first=1
 
 ---
 
-## 4. Safe mode
+## 4. Safe Mode
 
-The next boot runs fully stock (nothing mounted, no props set) when any of these is true:
+The next boot runs fully stock (nothing mounted, no props set) if either of these is true:
 
 - `nemesis livepatch safe on` was run.
 - Android failed to finish booting more than twice in a row, or zygote restarted more than three times in one boot.
-Inserting a USB stick does not turn safe mode on by itself. To recover a unit whose Android does not come up, put a script on an emergency stick (one with `NEMESIS.emergency` at its root, see 06-Run-Scripts.md) that runs:
+
+Inserting a USB stick doesn't turn safe mode on by itself. To recover a unit whose Android won't come up, put a script on an emergency stick (one with `NEMESIS.emergency` at its root; see [Run Scripts](Run-Scripts)) that runs:
 
 ```sh
 /system/xbin/nemesis livepatch safe on
 ```
 
-The flag is read at every zygote start, so if Android is restarting in a loop, the next start is already stock without a reboot. Otherwise the next boot is stock.
+The flag is read at every zygote start, so if Android is stuck restarting, the very next start is stock, no reboot needed. Otherwise, the next boot is.
 
-The installed packages stay installed. Fix or uninstall the package at fault, then run `nemesis livepatch safe off`.
+Installed packages stay installed. Fix or uninstall the one at fault, then run `nemesis livepatch safe off`.
 
-Safe mode works through the wrapper, so it can't help if the wrapper's copy of the stock binary, `/system/bin/app_process.real`, is lost. From 1.17.2, NEMESIS writes that copy to storage before the wrapper replaces `app_process`, so a reset or power loss right after the first install can't leave it empty. Whenever the watchdog finds a stock `app_process`, it copies `.real` fresh from it and never reuses an old one. If neither `app_process` nor an existing `.real` is the stock binary, the wrapper is not installed. The stock check is the same one the installer uses.
+Safe mode works through the wrapper, so it can't help if the wrapper's copy of the stock binary, `/system/bin/app_process.real`, is lost. From 1.17.2, NEMESIS writes that copy to storage before the wrapper replaces `app_process`, so a reset or power loss right after the first install can't leave it empty. Whenever the watchdog finds a stock `app_process`, it copies `.real` fresh from it and never reuses an old one. If neither `app_process` nor an existing `.real` is the stock binary, the wrapper isn't installed. The stock check is the same one the installer uses.

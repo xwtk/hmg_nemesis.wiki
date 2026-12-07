@@ -1,33 +1,33 @@
-# Entrypoint variant 1 - DSP OTA `troubleShooter` (tested on firmware 260507)
+# Entrypoint Variant 1: DSP OTA `troubleShooter` (Tested on Firmware 260507)
 
 > [!CAUTION]
 > This entrypoint runs **unsigned code as root (uid 0)** on the head unit. A mistake here can leave the unit unable to boot. You are fully responsible for anything done to your car — see the safety warning on [NEMESIS Documentation](NEMESIS-Documentation).
 
-This is the **first entrypoint variant** for NEMESIS: the path NEMESIS historically used to first run unsigned code as **uid 0** on the Kia EV6 Gen5W head unit during Engineer Mode **DSP Update OTA**. For the second entrypoint variant, see [USB update entrypoint](Entrypoint-USB-Update).
+This is the **first NEMESIS entrypoint**: the path NEMESIS originally used to run unsigned code as **uid 0** on the Kia EV6 Gen5W head unit, during Engineer Mode **DSP Update OTA**. For the second, see [USB Update Entrypoint](Entrypoint-USB-Update).
 
-This document is the full technical record of this entrypoint. It is independent of the NEMESIS product UI. Once you understand the slot, you can drop any `troubleShooter` script into an `ota_package.tar` and the Update Agent will execute it on the next DSP OTA, with the same privileges as the install we ship.
+This page is the full technical record of the entrypoint, separate from the NEMESIS product UI. Once you understand the slot, any `troubleShooter` script dropped into an `ota_package.tar` runs on the next DSP OTA, with the same privileges as the install we ship.
 
 Target:
 
 - Head unit: Gen5W (HKMC), Telechips **TCC803x**
 - OS: Android **4.4.2** (KitKat)
 - Firmware family exercised in development: **260507**
-- Entry in the car: Engineering Mode USB Copy **DSP** **Update OTA**
+- Entry in the car: Engineering Mode › USB Copy › **DSP** › **Update OTA**
 - Package file the agent looks for on USB: **`ota_package.tar`**
 
 ---
 
-## 1. What was discovered
+## 1. What Was Discovered
 
 HKMC’s Update Agent (`otaagentd` / `uagentd`, started from `init.tcc803x.rc`) does **not** wait for a signed `ota_info` / `ota.info` RSA bundle before it runs a helper named **`troubleShooter`**.
 
-Device logs (`OTAUA_FAIL_*.txt`) show MAP_PREPARE always does, in this order:
+Device logs (`OTAUA_FAIL_*.txt`) show that MAP_PREPARE always runs these steps, in this order:
 
 1. `bg_ota_pre_descrypt_files` — missing hash files are logged and **non-fatal**
 2. **`run_bg_troubleShooter`** — forks, and the child `execl`s `/storage/upgrade/troubleShooter` if that file exists. The parent stays up and `waitpid`s
 3. `_bg_validation_function` — looks for `ota_info` / `ota.info`; if they are missing, the session ends with **error 684**
 
-Step 2 runs **before** step 3. An unsigned tar that only contains a `troubleShooter` member therefore:
+Step 2 runs **before** step 3, so an unsigned tar holding only a `troubleShooter` member:
 
 - is extracted onto `/storage/upgrade/troubleShooter`
 - runs as the agent's child (observed: **`uid=0(root) gid=1000(system)`**, `context=kernel`). The parent waits; it does not replace itself
@@ -61,7 +61,7 @@ service otaagentd /system/bin/otaagentd
     oneshot
 ```
 
-`user system root` is not valid AOSP `user` syntax (one token). The line is ignored or parsed loosely; on the car the child that `execl`s `troubleShooter` is **uid 0**. That process can remount `/system` read-write (or finds it already rw in the OTA window) and write anywhere the OTA daemon can write.
+`user system root` isn't valid AOSP `user` syntax, which takes one token. The line is ignored or parsed loosely, and on the car the child that `execl`s `troubleShooter` is **uid 0**. That process can remount `/system` read-write (or finds it already rw in the OTA window) and write anywhere the OTA daemon can write.
 
 `/system` on a normal boot is typically:
 
@@ -73,11 +73,11 @@ During MAP_PREPARE the same `mount -o remount,rw /system` string that fails from
 
 ---
 
-## 2. How the tar is extracted (Legacy vs New Logic)
+## 2. How the Tar Is Extracted (Legacy vs New Logic)
 
-The DSP agent has two extract modes. They were mapped by flashing controlled tars and reading `OTAUA_FAIL` logs.
+The DSP agent has two extract modes, mapped by flashing controlled tars and reading the `OTAUA_FAIL` logs.
 
-### Legacy mode (no `./map/new_one` in the tar)
+### Legacy Mode (No `./map/new_one` in the Tar)
 
 Used for the working Engineer Mode “hook / restore” USB packages and for NEMESIS.
 
@@ -93,11 +93,11 @@ Rules that are **device-tested**:
 
 NEMESIS’s install tar is **one** regular file: `troubleShooter`. No symlink pair, no `./map/new_one`.
 
-### New Logic (`./map/new_one` present)
+### New Logic (`./map/new_one` Present)
 
 The tar is treated as an official signed package. The agent then requires RSA metadata (`ota_info` / `ota.info`). Without vendor keys this ends in **684** (`Can't find RSA files`) and **does not** run custom pairs the way Legacy does. **Do not** add `./map/new_one` to a custom DSP tar unless you have the OEM signing material.
 
-### Confirm on the car
+### Confirm on the Car
 
 After Update OTA, pull the Update Agent log. Success for this path is:
 
@@ -105,14 +105,14 @@ After Update OTA, pull the Update Agent log. Success for this path is:
 - `Success to execute,troubleShooter`
 - then **684**
 
-`UNTAR fail[651]` means extract never produced a runnable `troubleShooter`.
+`UNTAR fail[651]` means the extract never produced a runnable `troubleShooter`.
 
 ---
 
-## 3. How you trigger it on the car
+## 3. How You Trigger It on the Car
 
 1. Copy **`ota_package.tar`** to the **root** of a USB stick (the agent does not look in subfolders for this name).
-2. On the HU: **Engineering Mode USB Copy DSP Update OTA**.
+2. On the head unit: **Engineering Mode › USB Copy › DSP › Update OTA**.
 3. MAP_PREPARE extracts and runs `/storage/upgrade/troubleShooter`.
 4. Validation fails **684**. If the script `reboot`s (NEMESIS does, after a short sleep), the unit restarts with whatever the script wrote.
 
@@ -123,7 +123,7 @@ PATH=/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin
 LD_LIBRARY_PATH=/vendor/lib:/system/lib
 ```
 
-Stock userland is **toolbox + mksh**. There is **no** `/system/bin/busybox`, no `awk`, no `inotifywait`. Anything you put in `troubleShooter` must be toolbox-safe.
+Stock userland is **toolbox + mksh**: **no** `/system/bin/busybox`, no `awk`, no `inotifywait`. Anything in `troubleShooter` has to be toolbox-safe.
 
 A typical body (what NEMESIS does, and what any later use can copy) is:
 
@@ -136,20 +136,20 @@ A typical body (what NEMESIS does, and what any later use can copy) is:
 
 ---
 
-## 4. How to use the same path later
+## 4. How to Use the Same Path Later
 
-The firmware does not close the slot after NEMESIS is installed. **Every** later Engineer Mode DSP OTA that supplies an unsigned `ota_package.tar` with a `troubleShooter` member will run it again as root (fork, then the child `execl`s the script), then 684.
+The firmware doesn't close the slot after NEMESIS is installed. **Every** later Engineer Mode DSP OTA with an unsigned `ota_package.tar` holding a `troubleShooter` member runs it again as root (a fork, then the child `execl`s the script), followed by 684.
 
 Uses:
 
 | Goal | What to put in `troubleShooter` |
 |------|----------------------------------|
-| Refresh NEMESIS | Rebuild `make` flash new `ota_package.tar` (overlay). Kill any running watchdog/svcmgr first, then `rm` + `cp` the ELF (do not `dd` onto the live path). |
+| Refresh NEMESIS | Rebuild with `make`, then flash the new `ota_package.tar` (overlay). Kill any running watchdog/svcmgr first, then `rm` + `cp` the ELF (do not `dd` onto the live path). |
 | One-shot root script | A plain `#!/system/bin/sh` that remounts `/system` and does the work, then reboots or exits 0. |
 | Write a single `/system` file | Same as above; parents must already exist (libtar will not `mkdir -p` for other tar layouts). |
 | Avoid New Logic | Never add `./map/new_one` unless you intend the signed-package parser. |
 
-Constraints that stay true on later flashes:
+On later flashes, these still hold:
 
 - **One** `troubleShooter` regular-file member is the reliable unsigned shape.
 - Expected terminal error is **684**, not success 0.
@@ -159,9 +159,9 @@ Constraints that stay true on later flashes:
 
 ---
 
-## 5. Related firmware paths (not used to install NEMESIS)
+## 5. Related Firmware Paths (Not Used to Install NEMESIS)
 
-These were mapped on the same firmware. They are not the current install, but they remain in the ramdisk / agent.
+These were mapped on the same firmware. The current install doesn't use them, but they're still in the ramdisk and the agent.
 
 ### 5.1 `persist.sys.swverify=nemesis` (init)
 
@@ -181,7 +181,7 @@ If that persist property is set, init starts **`/data/local/tmp/nemesis/nemesis`
 
 ### 5.2 Legacy `./update.info` symlink pair
 
-A two-entry tar: symlink `/storage/upgrade/update.info` some **existing** path, then a regular file with the same member name that writes through the symlink. This is how I was able to achieve Helloyunho's Navi `libExSLAndroidJNI.so` hook to be installed in the system. The process that extracts is the OTA agent (root). The **hooked library** later runs as the **Navi app UID** (`u0_a19`), which cannot execute the majority of commands, but can be used to retrieve encryption/decryption key.
+A two-entry tar: a symlink `/storage/upgrade/update.info` pointing at some **existing** path, then a regular file with the same member name, which writes through the symlink. This is how Helloyunho's Navi `libExSLAndroidJNI.so` hook got installed on the system. The OTA agent (root) does the extracting. The **hooked library** later runs as the **Navi app UID** (`u0_a19`), which can't run most commands but can retrieve the encryption and decryption key.
 
 ---
 
@@ -190,4 +190,4 @@ A two-entry tar: symlink `/storage/upgrade/update.info` some **existing** path, 
 > [!IMPORTANT]
 > Error **684** after a successful `troubleShooter` is normal. Treat **651** as extract failure.
 
-That MAP_PREPARE child is the entire unsigned root window. Everything NEMESIS persists after reboot is written by the script in that window, then kept alive by `install-recovery.sh` / QuickBoot — see document 03.
+That MAP_PREPARE child is the whole unsigned root window. Everything NEMESIS keeps after a reboot is written by the script in that window, then kept alive by `install-recovery.sh` and QuickBoot (see [Debugging Execution Interface](Debugging-Execution-Interface#5-boot-behaviour-why-it-is-still-there-after-reboot)).

@@ -2,28 +2,28 @@
 
 [**NEMESIS Documentation**](NEMESIS-Documentation)
 
-**Getting started**
+**Getting Started**
 - [Compatibility](NEMESIS-Documentation#compatibility)
 - [Installation](NEMESIS-Documentation#installation)
 - [Safety](NEMESIS-Documentation#safety)
 
-**Entrypoints**
-- [DSP OTA entrypoint](Entrypoint-DSP-OTA)
-- [USB update entrypoint](Entrypoint-USB-Update)
-- [Install &amp; uninstall](Install-and-Uninstall)
-
 **Using NEMESIS**
 - [Debugging Execution Interface](Debugging-Execution-Interface)
 - [Packages](Packages)
-- [Run scripts](Run-Scripts)
+- [Run Scripts](Run-Scripts)
 - [LivePatch](LivePatch)
 
 **NEMESIS Native Packages**
 - [Phone Projection](Phone-Projection)
 
-**Store &amp; publishing**
+**Store &amp; Publishing**
 - [Cloud Store API](Cloud-Store-API)
-- [Submit a package](Submit-a-Package)
+- [Submit a Package](Submit-a-Package)
+
+**Entrypoints (Internals)**
+- [DSP OTA Entrypoint](Entrypoint-DSP-OTA)
+- [USB Update Entrypoint](Entrypoint-USB-Update)
+- [Install Internals](Install-Internals)
 
 ---
 [Package Store](https://xwtk.cloud/services/nemesis#package-store) · [Releases](https://github.com/xwtk/hmg_nemesis/releases/latest)

@@ -1,17 +1,17 @@
-# NEMESIS packages
+# NEMESIS Packages
 
 > [!NOTE]
 > This page assumes NEMESIS is already on the unit.
 
-NEMESIS is the head unit’s **Debugging Execution Interface**. A **package** is a zip you install through that interface so tools, daemons, and optional APKs live under `/data/nemesis/apps/<id>/` and can be started, launched, or removed without flashing the system image again.
+NEMESIS is the head unit’s **Debugging Execution Interface**. A **package** is a zip you install through it. Its tools, daemons and optional APKs live under `/data/nemesis/apps/<id>/`, where they can be started, launched or removed without reflashing the system image.
 
-This document assumes NEMESIS is already on the unit. USB install of a zip uses `NEMESIS.data` with `type=install` (see [Run scripts](Run-Scripts) for execute vs install). Opening Manager is `type=open` ([Debugging Execution Interface](Debugging-Execution-Interface)).
+To install a zip from USB, use `NEMESIS.data` with `type=install` ([Run Scripts](Run-Scripts) explains execute vs install). To open Manager, use `type=open` ([Debugging Execution Interface](Debugging-Execution-Interface)).
 
 ---
 
-## 1. What a package is
+## 1. What a Package Is
 
-A zip whose **root** contains **`NEMESIS.data`** (INI). The builder copies the whole directory tree into the zip, paths relative to the package folder.
+A zip with **`NEMESIS.data`** (INI) at its **root**. The builder copies the whole directory tree into the zip, with paths relative to the package folder.
 
 Installed layout:
 
@@ -21,9 +21,9 @@ Installed layout:
 /data/nemesis/services.db         registered services
 ```
 
-The locked core packages **`usb-handler`** and **`nemesis.update-monitor`** are seeded by the service manager. They cannot be updated or uninstalled except by wiping NEMESIS or by a `nemesis update` package that carries a newer copy.
+The service manager seeds the locked core packages **`usb-handler`** and **`nemesis.update-monitor`**. Only a NEMESIS wipe, or a `nemesis update` package carrying newer copies, can remove or update them.
 
-Same `id` already installed **update** (Yes/No in Manager when Android is up). With Android down, a stick is handled only if it has `NEMESIS.emergency`, and then without a prompt. There is never a second copy of the same id.
+Installing an `id` that's already there is an **update** (Yes/No in Manager when Android is up). With Android down, a stick is only handled if it has `NEMESIS.emergency`, and then without a prompt. There's never a second copy of the same id.
 
 ---
 
@@ -31,7 +31,7 @@ Same `id` already installed **update** (Yes/No in Manager when Android is up). W
 
 | Key | Required | Meaning |
 |-----|----------|---------|
-| `version` | recommended | Descriptor format: `1.3`, `1.2`, `1.1` or `1.0`. Missing means `1.0`. Dotted numbers only. `1.3` is needed for a LivePatch fingerprint pack (see 09-LivePatch.md §3.5). A newer version than this release reads (for example `1.4`) makes the package incompatible: the Store says to update NEMESIS, and install refuses it even with the risk accepted. NEMESIS update packages are exempt. |
+| `version` | recommended | Descriptor format: `1.3`, `1.2`, `1.1` or `1.0`. Missing means `1.0`. Dotted numbers only. `1.3` is needed for a LivePatch fingerprint pack (see [LivePatch §3.5](LivePatch#35-the-dex-engine)). A newer version than this release reads (for example `1.4`) makes the package incompatible: the Store says to update NEMESIS, and install refuses it even with the risk accepted. NEMESIS update packages are exempt. |
 | `favicon` | no | `1.2`: an image inside the package (PNG or JPEG, up to 256 KiB), shown in the Store, My Packages and Package Manager. It must be a relative path with no `..`. Missing, too large, or not an image shows the generic app icon. |
 | `id` | yes | Install id. Max 64 characters: letters, digits, `.`, `_`, `-`. No leading `.` or `-`, no `..`. |
 | `name` | recommended | Display name (defaults to `id`) |
@@ -51,9 +51,9 @@ Same `id` already installed **update** (Yes/No in Manager when Android is up). W
 
 A package may also carry `[patch.N]`, `[file.N]` and `[prop.N]` sections to change stock files and properties without writing `/system`. See [LivePatch](LivePatch).
 
-All listed scripts run as **root** (or `system` if you set `uid=system` on a service; hooks themselves use root).
+All of these scripts run as **root**. Services can use `system` with `uid=system`, but hooks always run as root.
 
-Hook, `[app.N]`, and `[service.N]` paths may be absolute, but a path with a `..` component is refused at install.
+Hook, `[app.N]` and `[service.N]` paths may be absolute, but any path containing `..` is refused at install.
 
 A `spec` in `depends` is one of:
 
@@ -65,7 +65,7 @@ A `spec` in `depends` is one of:
 | `<=1.2` | 1.2 or older |
 | `1.2-1.5` | From 1.2 to 1.5 |
 
-A `!` makes the item an incompatibility: `depends="base@>=1.0,!other,!legacy@<=2.0"`. The package will not install while `other`, or `legacy` at 2.0 or older, is installed, and those packages cannot install while it is. The user has to uninstall one of them first. A package cannot name itself, and cannot both need and refuse the same id.
+A `!` turns the item into an incompatibility: `depends="base@>=1.0,!other,!legacy@<=2.0"`. The package won't install while `other`, or `legacy` 2.0 or older, is installed, and neither can those while it is; the user has to uninstall one first. A package can't name itself, or both need and refuse the same id.
 
 `os` and `models` items may use `*` and `?`. `nemesis compat <zip|package-id>` prints the verdict and its reasons:
 
@@ -75,9 +75,9 @@ A `!` makes the item an incompatibility: `depends="base@>=1.0,!other,!legacy@<=2
 | `partial` | `os` does not match, and `models` matches |
 | `incompatible` | Neither `os` nor `models` matches |
 
-`incompatible` stops the install with exit code 20 until `--accept-risk` is passed. Manager asks first.
+`incompatible` stops the install with exit code 20 until you pass `--accept-risk`. Manager asks first.
 
-The verdict is about the head unit only. Dependencies are listed as reasons but do not change it. They are checked at install:
+The verdict only covers the head unit. Dependencies show up as reasons but don't change it; they're checked at install:
 
 | Exit code | When | Output lines |
 |-----------|------|--------------|
@@ -85,15 +85,15 @@ The verdict is about the head unit only. Dependencies are listed as reasons but 
 | 22 | A dependency is missing or the wrong version. `--accept-risk` does not override this. | `dep-missing <id>`, `dep-version ...` |
 | 23 | This package and an installed one exclude each other with `!` | `conflict <id>\|<name>` |
 
-Uninstalling a package that others depend on exits 4 and lists them. A dependency can be updated while its dependents stay installed, as long as the new version still satisfies them. `install --force` does not skip these checks: it only carries on when the old version's uninstall hook or `pm` fails during an update.
+Uninstalling a package that others depend on exits 4 and lists them. You can update a dependency while its dependents stay installed, as long as the new version still satisfies them. `install --force` doesn't skip these checks; it only carries on when the old version's uninstall hook or `pm` fails during an update.
 
-When a package needs something, Manager looks for it on the USB drive first and then online. If everything can be found, it lists what will be installed or updated and asks before continuing, dependencies first. If something cannot be found, the install stops and says what is missing.
+When a package needs something, Manager looks on the USB drive first, then online. If it finds everything, it lists what it will install or update (dependencies first) and asks before going ahead. If something is missing, the install stops and says what.
 
 ---
 
 ## 3. Applications — `[app.N]`
 
-Zero or more sections `[app.0]`, `[app.1]`, …
+Any number of sections: `[app.0]`, `[app.1]`, …
 
 | Key | Meaning |
 |-----|---------|
@@ -111,7 +111,7 @@ Zero or more sections `[app.0]`, `[app.1]`, …
 
 ## 4. Services — `[service.N]`
 
-Sections `[service.0]`, `[service.1]`, … Registry name is **`<package-id>/<name>`** so two packages can both use `name=daemon`.
+Sections `[service.0]`, `[service.1]`, … The registry name is **`<package-id>/<name>`**, so two packages can both use `name=daemon`.
 
 | Key | Meaning |
 |-----|---------|
@@ -121,11 +121,11 @@ Sections `[service.0]`, `[service.1]`, … Registry name is **`<package-id>/<nam
 | `uid` | `root` (default) or `system` (uid/gid 1000) |
 | `mode` | `restart` — svcmgr restarts when the pid dies. Ordinary packages stop after 5 rapid deaths; the locked `usb-handler` is always restarted. `background` — start once, no restart. `once` — wait for exit. |
 
-`kind=instance` is deferred while Android is down. `kind=sh` does not need zygote.
+`kind=instance` waits while Android is down. `kind=sh` doesn't need zygote.
 
-A `mode=restart` service that dies 5 times is disabled and `service list` shows it as `failed`. Starting it by hand gives it one more run, and if it stays up for 10 seconds the count is cleared so restarts work again. If it dies during that run it stays disabled. Installing, updating, or uninstalling the package also clears the count.
+A `mode=restart` service that dies 5 times is disabled, and `service list` shows it as `failed`. Starting it by hand gives it one more run; if it stays up for 10 seconds, the count resets and restarts work again. If it dies during that run, it stays disabled. Installing, updating or uninstalling the package also resets the count.
 
-Stdout/stderr of `sh` services go to `/data/nemesis/logs/<id>/<name>.log` (survives reboot).
+`sh` services log stdout and stderr to `/data/nemesis/logs/<id>/<name>.log`, which survives reboots.
 
 CLI:
 
@@ -137,11 +137,11 @@ nemesis service status hello.tool/hello-daemon
 nemesis log service hello.tool/hello-daemon
 ```
 
-`service stop` holds until `service start`, a reinstall, or the next time the service manager starts (a reboot). Built-in services always restart.
+`service stop` lasts until `service start`, a reinstall, or the next time the service manager starts (a reboot). Built-in services always restart.
 
 ---
 
-## 5. How to create a package
+## 5. How to Create a Package
 
 ### 5.1 Directory
 
@@ -187,11 +187,11 @@ uid=root
 mode=restart
 ```
 
-Scripts must be `#!/system/bin/sh` and toolbox-only. Prefer `nemesis remount rw` / `nemesis remount ro` to change `/system`. Toolbox `mount -o remount,rw /system` returns `Operation not permitted` on this unit even as uid 0 (the kernel refuses a remount that would drop `nosuid`). Hooks and `nemesis root` put `/data/nemesis/bin` first on `PATH`, so a bare `mount -o remount,rw /system` in a hook is wrapped. You can still `export PATH=/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin` for other tools.
+Scripts must be `#!/system/bin/sh` and use toolbox only. To change `/system`, use `nemesis remount rw` and `nemesis remount ro`. Toolbox `mount -o remount,rw /system` returns `Operation not permitted` on this unit even as uid 0 (the kernel refuses a remount that would drop `nosuid`). Hooks and `nemesis root` put `/data/nemesis/bin` first on `PATH`, so a bare `mount -o remount,rw /system` in a hook is wrapped. You can still `export PATH=/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin` for other tools.
 
 Before installing or updating from a USB drive or the Package Store, NEMESIS Manager asks the user to confirm a package that may get past LivePatch: with descriptor `version` 1.2 or earlier, a script line with `remount rw`; from 1.3, a `remount` line with `--bypass-livepatch`. Comment lines, `.md`, `.txt`, `.html` and `.data` files, and binaries are not read. `nemesis pkg-info <zip>` shows the result as `syswrite=1`. `nemesis install` on the command line does not ask, and neither does an update from a stick while Android is down.
 
-Worked examples in the source tree: `examples/package-hello/`, `examples/package-hello-v2/` (`mode=background` on v2), `packages/usb-handler/`, `packages/adb-tcp/`. `wireless.projection` is now in its own repository, [xwtk/wireless.projection](https://github.com/xwtk/wireless.projection).
+Worked examples in the source tree: `examples/package-hello/`, `examples/package-hello-v2/` (`mode=background` on v2), `packages/usb-handler/` and `packages/adb-tcp/`. `wireless.projection` now has its own repository, [xwtk/wireless.projection](https://github.com/xwtk/wireless.projection).
 
 Packages that change files or properties already on the head unit (`adb.tcp`, `wireless.projection`, `voicehandler.vr-gates`, `carplay.session`, `enhanced.projection`) do it with LivePatch: `[patch.N]`, `[file.N]` and `[prop.N]` sections in `NEMESIS.data`. `/system` is not written, and no hook backs up or restores live files. See [LivePatch](LivePatch). Their 1.x releases edited `/system` in place and kept a copy in `/data/nemesis/backup/<id>/`. The 2.x `preinstall` refuses to install while that backup exists, so uninstall the 1.x copy first. `carplay.session` is built for firmware 260507. `projection.tbt` is deprecated and removed; `enhanced.projection` covers it.
 
@@ -210,11 +210,11 @@ Each one ports on the output of the one below it. None of them installs next to 
 python3 tools/make_nemesis_package.py /path/to/my-tool -o my.tool.zip
 ```
 
-That zips every file under the directory. Inspect with `nemesis pkg-info my.tool.zip` on the unit.
+That zips every file under the directory. To inspect it on the unit, run `nemesis pkg-info my.tool.zip`.
 
-### 5.3 Install on the unit
+### 5.3 Install on the Unit
 
-**USB (usual):**
+**USB (the usual way):**
 
 ```ini
 [nemesis]
@@ -230,7 +230,7 @@ NEMESIS.data
 packages/my.tool.zip
 ```
 
-`path` must be relative (no `/`, no `..`, no shell metacharacters). Insert the stick. If Android is up, confirm install. If the id exists, you get an update prompt. If Android is down, the stick waits for Android unless its root also has `NEMESIS.emergency`.
+`path` must be relative, with no leading `/`, no `..` and no shell metacharacters. Plug in the stick and, if Android is up, confirm the install (or the update, if the id already exists). With Android down, the stick waits for Android unless its root also has `NEMESIS.emergency`.
 
 **USB package list:** `type=list` opens the Package Store on the stick's own list. Each row is a section:
 
@@ -246,7 +246,7 @@ short-desc=One line for the list
 published=2026-10-31
 ```
 
-`path` is required and follows the same rules. A row with a bad `path` is dropped. `name` falls back to `path`. Use `YYYY-MM-DD` for `published`, because sorting by date compares the text.
+`path` is required and follows the same rules; a row with a bad `path` is dropped. `name` falls back to `path`. Use `YYYY-MM-DD` for `published`, since date sorting compares the text.
 
 **CLI:**
 
@@ -257,7 +257,7 @@ nemesis install --update /storage/usb0/packages/my.tool.zip
 
 **Manager:** **Package Store** installs from the portal or a USB stick (a `type=list` stick, or a `type=install` stick, which shows its one package). Anything installed by any path appears in **My Packages**, which has Launch and Uninstall on the package's screen.
 
-**Queue:** Store installs, USB installs and Manager uninstalls go through one queue in `/data/nemesis/queue`, one job at a time. No progress popup appears: each one opens **Package Manager** on that package. Package Manager lists Available updates, In progress, Interrupted and Installed. Its rows show the script's status line and a progress bar. The Store downloads up to 3 packages at once, and each download has an X to cancel it. A zip on a USB stick is copied to `/data` first, so pulling the stick does not break the install.
+**Queue:** Store installs, USB installs and Manager uninstalls all go through one queue in `/data/nemesis/queue`, one job at a time. There's no progress popup; each job opens **Package Manager** on its package instead. Package Manager lists Available updates, In progress, Interrupted and Installed. Its rows show the script's status line and a progress bar. The Store downloads up to 3 packages at once, and each download has an X to cancel it. A zip on a USB stick is copied to `/data` first, so pulling the stick out won't break the install.
 
 ```sh
 nemesis queue add [--accept-risk] [--move] <zip>   # prints "queued <seq> <id>"
@@ -267,7 +267,7 @@ nemesis queue delete <seq|all>
 nemesis queue list
 ```
 
-A `reboot` from a hook while a job runs does not reboot. It is held until the queue is empty. Then NEMESIS shows a 15 s countdown: **Restart Now**, or **Later** to skip the reboot. Outside a job, `reboot` and `nemesis reboot` reboot right away. Jobs that a reboot or power loss cut off are **Interrupted**. On the next boot Package Manager asks whether to continue them. One that stopped inside a script is flagged, because the unit may be half-changed.
+A hook calling `reboot` during a job doesn't reboot straight away. The reboot waits until the queue is empty, then NEMESIS shows a 15 s countdown with **Restart Now**, or **Later** to skip it. Outside a job, `reboot` and `nemesis reboot` act immediately. Jobs cut off by a reboot or power loss are marked **Interrupted**, and on the next boot Package Manager asks whether to continue them. A job that stopped inside a script is flagged, since the unit may be half-changed.
 
 ### 5.4 Uninstall
 
@@ -277,11 +277,11 @@ nemesis uninstall my.tool
 
 Uninstall runs `preuninstall` in `/data/nemesis/apps/<id>/`, removes that package's APKs and services, runs `postuninstall` if the package lists one, then deletes the package directory. A LivePatch package's mounts and props are removed as part of the same queue job (see [LivePatch](LivePatch)).
 
-Locked packages print `package is locked` and stay. Wipe NEMESIS removes everything, including locked. If `preuninstall` or `pm uninstall` fails, the package stays, its services are started again, and the exit code is 5. `--force` carries on past that failure.
+Locked packages print `package is locked` and stay put; only Wipe NEMESIS removes them. If `preuninstall` or `pm uninstall` fails, the package stays, its services restart, and the exit code is 5. `--force` carries on past that failure.
 
 ---
 
-## 6. Install order (what the CLI does)
+## 6. Install Order (What the CLI Does)
 
 1. Read `NEMESIS.data` from the zip, the copy nearest the root if there are several; reject a bad `id` or a `..` path.
 2. Refuse if locked and already installed.
@@ -290,9 +290,9 @@ Locked packages print `package is locked` and stay. Wipe NEMESIS removes everyth
 5. Refuse unmet dependencies (exit 22) and packages excluded with `!` (exit 23).
 6. Refuse an `incompatible` package unless `--accept-risk` is passed (exit 20).
 7. Extract to `/data/local/tmp/nemesis/stage/<id>` (zip-slip `..` members are not applied).
-8. `preinstall` LivePatch space check and porting (exit 25 / 26) copy tree to `/data/nemesis/apps/<id>/` `pm install` APKs LivePatch commit register services write `packages.db` `postinstall` start services. A `preinstall` that refuses therefore shows its own message before LivePatch reads any target.
+8. `preinstall` → LivePatch space check and porting (exit 25 / 26) → copy the tree to `/data/nemesis/apps/<id>/` → `pm install` APKs → LivePatch commit → register services → write `packages.db` → `postinstall` → start services. So a `preinstall` that refuses shows its own message before LivePatch reads any target.
 9. An update first removes the old version (its `preuninstall`, `pm uninstall`, `postuninstall`), then runs step 8. Its LivePatch entries keep their place in each chain. If the new version then fails, the old version's patches are taken off too, so nothing stays mounted for a package that is gone.
 
-Uninstall runs `preuninstall` LivePatch re-ports the other packages' chains `pm uninstall` `postuninstall` files removed.
+Uninstall runs `preuninstall` → LivePatch re-ports the other packages' chains → `pm uninstall` → `postuninstall` → files removed.
 
 Logs: `nemesis log dump` and `/data/nemesis/nemesis.log`.

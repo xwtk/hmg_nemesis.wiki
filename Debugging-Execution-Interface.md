@@ -1,17 +1,17 @@
 # NEMESIS as a Debugging Execution Interface
 
 > [!NOTE]
-> This page assumes NEMESIS is **already installed**. It runs commands with **root rights** — see [Install and uninstall](Install-and-Uninstall) for how it gets onto the unit.
+> This page assumes NEMESIS is **already installed**, and it runs commands with **root rights**. To install NEMESIS, see [Installation](NEMESIS-Documentation#installation).
 
-NEMESIS is a **Debugging Execution Interface** for a Gen5W head unit. After it is present on the unit, it is used to **install packages** and **run commands with root rights** for engineering, diagnostics, and in-house development. This document does not describe how the interface was placed on the unit. For that, see [Install and uninstall](Install-and-Uninstall).
+NEMESIS is a **Debugging Execution Interface** for a Gen5W head unit. Once it's on the unit, it **installs packages** and **runs commands with root rights** for engineering, diagnostics and in-house development. How it got onto the unit isn't covered here; that's in [Install Internals](Install-Internals).
 
-NEMESIS Manager app can be opened from USB or from a shell.
+You can open the NEMESIS Manager app from USB or from a shell.
 
 ---
 
-## 1. What it is made of
+## 1. What It's Made Of
 
-| Piece | Path / identity | Role |
+| Piece | Path / Identity | Role |
 |-------|-----------------|------|
 | CLI | `/system/xbin/nemesis` | Command entry for packages, services, logs, wipe, and a root shell |
 | Manager | `/system/app/NEMESIS.apk` (`com.nemesis.manager/.MainActivity`) | My Packages, Package Store, Android Apps, Settings, services, logs |
@@ -23,21 +23,21 @@ NEMESIS Manager app can be opened from USB or from a shell.
 
 On-disk data:
 
-| Path | Survives reboot? | Use |
+| Path | Survives Reboot? | Use |
 |------|------------------|-----|
 | `/data/nemesis/` | Yes | Packages, `packages.db`, `services.db`, socket, logs, pidfiles, USB session reply |
 | `/data/nemesis/apps/*` | Yes | Unpacked package trees |
 | `/data/local/tmp/nemesis/` | **No** (cleared on reboot) | Staging for zip extract / uninstall hooks only. Recreated when needed. |
 
-Stock applications, the launcher, and Engineering Mode are not modified.
+Stock apps, the launcher and Engineering Mode are left unmodified.
 
 ---
 
-## 2. How you open it (after it is on the unit)
+## 2. How to Open It (Once It's on the Unit)
 
-### 2.1 USB `type=open` (normal)
+### 2.1 USB `type=open` (Normal)
 
-Place only this file at USB root as **`NEMESIS.data`**:
+Put just this file at the USB drive's root, as **`NEMESIS.data`**:
 
 ```ini
 [nemesis]
@@ -48,11 +48,11 @@ version=1
 compat=gen5w
 ```
 
-Insert the stick. The USB Handler starts `com.nemesis.manager/.MainActivity`. Example tree: `examples/usb-stick-open/` in the NEMESIS source.
+Plug in the stick and the USB Handler starts `com.nemesis.manager/.MainActivity`. There's an example in `examples/usb-stick-open/` in the NEMESIS source.
 
-The Handler looks for `NEMESIS.data` on `/storage/usb0` (and `usb1` / `usb2` plus `/mnt/media_rw/usb*`). A stick with only `NEMESIS.sh` and **no** `NEMESIS.data` is ignored by the Handler.
+The Handler looks for `NEMESIS.data` on `/storage/usb0`, `usb1`, `usb2` and `/mnt/media_rw/usb*`. It ignores a stick with only `NEMESIS.sh` and **no** `NEMESIS.data`.
 
-Android must be up for `type=open`. If the framework is not up, open is skipped.
+`type=open` needs Android running. If the framework isn't up, it's skipped.
 
 ### 2.2 Shell
 
@@ -68,17 +68,17 @@ or:
 /system/xbin/nemesis pkg-list
 ```
 
-### 2.3 Faceplate or steering button
+### 2.3 Faceplate or Steering Button
 
-Three presses of the button chosen in **Settings** open Manager. Presses more than 1.5 seconds apart start the count over. A second broadcast of the same physical press within 300 ms does not count, and neither does a broadcast from a different key family than the one being counted. The button's normal action still runs.
+Press the button chosen in **Settings** three times to open Manager. If presses are more than 1.5 seconds apart, the count starts over. A repeat broadcast of the same press within 300 ms doesn't count, and neither does one from a different key family. The button still does its normal job too.
 
-**Settings** lists **Setup** and **Navigation**. A new install uses Navigation. A saved Setup stays Setup. Any other saved value, including an older Custom choice, becomes Navigation.
+**Settings** offers **Setup** and **Navigation**. New installs use Navigation, and a saved Setup stays Setup. Any other saved value, including an older Custom choice, becomes Navigation.
 
 ---
 
-## 3. Manager screens
+## 3. Manager Screens
 
-The home screen has two columns. **My Packages** on the left scrolls vertically and lists the installed packages. Locked core packages are not listed. The icons on the right swipe horizontally, two pages of up to six icons, with dots under them showing the page.
+The home screen has two columns. On the left, **My Packages** scrolls vertically through the installed packages (locked core packages aren't listed). On the right, the icons swipe horizontally across two pages of up to six, with dots underneath showing the page.
 
 | Screen | Action |
 |-----|--------|
@@ -91,7 +91,7 @@ The home screen has two columns. **My Packages** on the left scrolls vertically 
 | Engineering Menu | Opens Engineering Mode |
 | Dealership Menu | Opens Dealer Mode |
 
-Close is on the title bar. Package and service screens add Launch / Uninstall or Start / Stop on the bottom bar.
+Close is in the title bar. Package and service screens add Launch and Uninstall, or Start and Stop, to the bottom bar.
 
 ### 3.1 Package Store
 
@@ -103,35 +103,35 @@ Store colours:
 | Yellow | `partial` | The model matches, but the OS version does not |
 | Red | `incompatible` | Neither OS nor model matches |
 
-Yellow and red rows are hidden until **show all** is on. Installing a red row asks for confirmation first, on both tabs, and then passes `--accept-risk`. A package's details page shows why it is yellow or red.
+Yellow and red rows stay hidden until **show all** is on. Installing a red row asks you to confirm first, on both tabs, then passes `--accept-risk`. A package's details page explains why it's yellow or red.
 
-Dependencies do not affect the colour. They are checked when you install, and Manager offers to install anything missing that the USB drive or the portal has. See [Packages](Packages).
+Dependencies don't affect the colour. They're checked at install time, and Manager offers to install anything missing that's on the USB drive or the portal. See [Packages](Packages).
 
-Each row of an installed package shows a check mark with the installed version, and an update icon with the new version when one is available. The update icon at the top opens the Updates page, with a badge counting the updates, on both tabs. Manager checks once a day, and when the Store opens from a USB drive that has a package list, and offers a popup when it finds updates. A download can be cancelled from its popup.
+An installed package's row shows a check mark with its version, plus an update icon with the new version when there is one. On both tabs, the update icon at the top opens the Updates page and carries a badge with the count. Manager checks once a day, and again when the Store opens from a USB drive with a package list; if it finds updates, a popup says so. You can cancel a download from its popup.
 
-The online tab reads the catalog from xwtk.Portal. If the portal cannot be reached, one popup appears on entering the Store and the online tab is grayed out. The Store falls to the USB tab if a `type=list` stick is mounted. Downloads go to Manager's private cache, are checked against the SHA-256 the portal gives, and are deleted after the install.
+The online tab reads the catalog from xwtk.Portal. If the portal can't be reached, a single popup appears when you enter the Store and the online tab is grayed out; if a `type=list` stick is mounted, the Store switches to the USB tab. Downloads go to Manager's private cache, are checked against the portal's SHA-256, and are deleted after the install.
 
-### 3.2 Checking for updates
+### 3.2 Checking for Updates
 
-**Settings Check for updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed.
+**Settings › Check for updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed.
 
-The background check runs on the Update Monitor's hourly tick and only goes out if 24 hours have passed since the last successful check. If the clock is not yet sane (the unit reads 2015 until it has real time), elapsed time since boot is used. A failed background check is silent and is retried on the next tick. See [Install and uninstall](Install-and-Uninstall) for what `nemesis update` does.
+The background check runs on the Update Monitor's hourly tick, but only goes out once 24 hours have passed since the last successful check. Until the clock is sane (the unit reads 2015 until it has real time), it uses the time since boot instead. A failed background check is silent and retried on the next tick. For what `nemesis update` does, see [Install Internals](Install-Internals).
 
-### 3.3 Which connection Manager uses
+### 3.3 Which Connection Manager Uses
 
-All of Manager's traffic (Store, downloads, update checks) goes through one check. By default it allows Wi-Fi and a USB or Bluetooth hotspot, and blocks the head unit's SIM connection. **Settings Use built-in modem for network services** lifts the block. A blocked attempt shows the usual connection popup and adds a line to `/data/nemesis/logs/manager/network.log` with the connection type and interface. The check goes by Android's connection type, then by the default route's interface: `wlan*`, `bnep*`, `usb*` and `rndis*` pass, anything else is blocked. It covers Manager only. A package's own network use is up to the package.
+All of Manager's traffic (Store, downloads, update checks) goes through one check. By default it allows Wi-Fi and USB or Bluetooth hotspots, and blocks the head unit's SIM connection; **Settings › Use built-in modem for network services** lifts that block. A blocked attempt shows the usual connection popup and logs the connection type and interface to `/data/nemesis/logs/manager/network.log`. The check looks at Android's connection type, then the default route's interface: `wlan*`, `bnep*`, `usb*` and `rndis*` pass, and anything else is blocked. This only covers Manager. A package's own network use is up to the package.
 
-### 3.4 Recovery with Android down
+### 3.4 Recovery With Android Down
 
-NEMESIS was built to allow recovering the Android system in case it was corrupted by incorrect changes and services such as Zygote fail to run.
+NEMESIS can recover Android when bad changes have broken it and services such as Zygote won't run.
 
-USB insert while Android is **up**: Yes/No dialogs for execute, install, and update. While Android is **down**: the Handler acts only if the stick root also has a file named **`NEMESIS.emergency`**. With that file, execute, install, and update run without a dialog. Without it, the stick waits until Android comes up and is then prompted as usual, so a stick left plugged in does not run again on the next boot. `type=open` and `type=list` always need Android.
+With Android **up**, inserting a stick brings Yes/No dialogs for execute, install and update. With Android **down**, the Handler only acts if the stick's root also has a file named **`NEMESIS.emergency`**, and then execute, install and update run without a dialog. Without that file, the stick waits for Android and prompts as usual, so a stick left plugged in won't run again on the next boot. `type=open` and `type=list` always need Android.
 
 ---
 
-## 4. CLI reference
+## 4. CLI Reference
 
-All of these go through `/system/xbin/nemesis`. From the Manager they are invoked as the app user; the watchdog’s command channel runs them with root rights.
+Everything goes through `/system/xbin/nemesis`. Manager calls them as the app user, and the watchdog’s command channel runs them with root rights.
 
 ```text
 nemesis install [--update] [--core] [--accept-risk] <zip>
@@ -163,15 +163,15 @@ Notes:
 - `install` exit codes: 20 not marked compatible (pass `--accept-risk`), 21 the update would break an installed dependent, 27 the package version is on NEMESIS's blacklist (neither `--accept-risk` nor `--force` gets past it).
 - `blacklist` with no arguments prints the package versions this NEMESIS refuses, one `id@spec` per line, in `depends=` syntax. 1.17.1 has `hmgapi@<=1.0.99.9` (HMG-API 1.1.0-rc.9 and older). With an id and a package-version it exits 1 and prints the refusal when that version is listed, else exits 0. The Manager asks before it downloads or queues a package or its dependencies, and shows the refusal in a popup. A USB stick package that is listed opens the same popup instead of the install question.
 - `uninstall` exit codes: 4 other packages depend on it, 5 a hook or `pm uninstall` failed. `--force` carries on past 5, not past 4.
-- `update` exit codes are in [Install and uninstall](Install-and-Uninstall).
+- `update` exit codes are in [Install Internals](Install-Internals).
 - `usb-info` prints `mounted=`, `meta=`, `root=`, `type=`, `path=`. `usb-info --list` prints the stick's `NEMESIS.data`.
 - `service list` lines: `qname|mode|state|pid`.
 - `nemesis root` with no `-c` is an interactive root shell. `nemesis root -c 'id'` runs one command. Any UID may use this channel.
 - `nemesis remount rw` (or `ro`) remounts `/system` with `mount(2)` while keeping `nosuid`/`nodev`. Toolbox `mount -o remount,rw /system` returns `Operation not permitted` on this unit even as uid 0; do not use it. `nemesis root -c 'mount -o remount,rw /system'` is intercepted and uses the same path. Package hooks get `/data/nemesis/bin/mount` first on `PATH`.
 - Folders where a LivePatch package adds a new file stay read-only after `remount rw`. `remount rw --bypass-livepatch` also takes those overlays down, so a script outside NEMESIS can write the real folders; the next `remount ro` (with or without the flag) puts them back, and so does the next boot. The files LivePatch serves are not visible while the overlays are down. Packages should use `[file.N]` instead, and a tool that manages files should hand them to LivePatch ([LivePatch](LivePatch), 3.8). Use the flag only when LivePatch can't do the job: a file written to `/system` directly is outside LivePatch, so safe mode can't boot stock past it, uninstall can't restore it, and conflicts with other packages aren't caught. Hooks of packages below descriptor `1.2` get the same effect from a plain `remount rw`, and the overlays come back when the hook ends ([LivePatch](LivePatch)).
 - From `adb shell`, the unit's adbd leaves processes unable to mount even as root. `nemesis` notices this and runs the command through its root daemon instead, so installs, the install queue, LivePatch and `remount` work the same as from the Manager. A relative path to a zip is passed on as an absolute one. The command's output appears when it finishes.
-- `watchdog` / `svcmgr` / `usb-handler` are the long-running pieces. They are started at boot; you do not start them from Manager.
-- `wipe --confirm` is required; `nemesis wipe` alone prints usage. Wipe reboots the unit unless `--no-reboot` is passed.
+- `watchdog`, `svcmgr` and `usb-handler` are the long-running pieces. They start at boot; you don't start them from Manager.
+- `wipe` needs `--confirm`; on its own, `nemesis wipe` just prints usage. Wipe reboots the unit unless you pass `--no-reboot`.
 
 PATH inside privileged commands:
 
@@ -179,11 +179,11 @@ PATH inside privileged commands:
 /data/nemesis/bin:/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin
 ```
 
-Use toolbox (`sh`, `cp`, `mv`, `rm`, `mount`, `logcat`, `am`, `dd`). Do not assume busybox or `awk`.
+Stick to toolbox (`sh`, `cp`, `mv`, `rm`, `mount`, `logcat`, `am`, `dd`). Don't assume busybox or `awk`.
 
 ---
 
-## 5. Boot behaviour (why it is still there after reboot)
+## 5. Boot Behaviour (Why It Is Still There After Reboot)
 
 Cold boot: init `flash_recovery` runs `/system/etc/install-recovery.sh`, which starts `nemesis watchdog`. The shell waits until the watchdog has left that service’s process group and opened its command socket (`nemesis ping`), then returns so init does not kill the daemon with the oneshot.
 
@@ -193,10 +193,10 @@ The watchdog binds the command sockets, remounts `/system` read-write when it ca
 
 ---
 
-## 6. Quick usage
+## 6. Quick Usage
 
-1. Insert a USB stick whose root contains `NEMESIS.data` with `type=open`.
-2. Confirm Manager. Use My Packages / Services / Logs as needed.
-3. To add software, use a stick with `type=install` and a zip — see [Packages](Packages).
-4. To run a one-off script, use `type=execute` and `NEMESIS.sh` — see [Run scripts](Run-Scripts).
-5. To work from a PC shell: `nemesis pkg-list`, `nemesis root`, `nemesis log dump`.
+1. Insert a USB stick with `NEMESIS.data` at its root, set to `type=open`.
+2. Manager opens. Use My Packages, Services and Logs as needed.
+3. To add software, use a stick with `type=install` and a zip. See [Packages](Packages).
+4. To run a one-off script, use `type=execute` and `NEMESIS.sh`. See [Run Scripts](Run-Scripts).
+5. From a PC shell, try `nemesis pkg-list`, `nemesis root` or `nemesis log dump`.
