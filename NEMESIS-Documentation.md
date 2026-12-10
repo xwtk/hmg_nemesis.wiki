@@ -55,21 +55,32 @@ There are **two ways to install**:
 | 5 | Open Engineering Mode (search online for how on your car), then USB Copy, then Update DSP. |
 | 6 | Tap Update OTA. Seeing this button doesn't mean your car supports OTA. A loading animation in the status bar, top right, means it's working. Wait for the install to finish and the head unit to restart. |
 
-## Quick Installation Guide (Option 2)
+## **Quick Installation Guidance (Option 2)**
 
-> [!WARNING]
-> After the brief *Updating* screen, **don't touch the head unit**. Wait for the NEMESIS Installation Interface to appear on its own.
+| Step | Guidance |
+| ---- | -------- |
+| 1 | Download the `nemesis-usb-update-package.7z` asset from the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest) onto your computer. |
+| 2 | Prepare an exFAT or FAT32 formatted blank USB drive. |
+| 3 | Extract (not copy the 7z file) the contents of the downloaded 7z file onto the root of the USB, so the .tar files and such are in the USB, not inside a folder or anywhere else, root means the USB drive itself when you open it (I can't believe I have to clarify this). |
+| 4 | Insert into the car's HU USB port, messages such as "No Supported Files" are expected, wait for at least 15 seconds. |
+| 5 | Keep the USB connected, restart the HU, this can be done by pressing the reset pinhole for example. |
+| 6 | Wait for boot to complete, and wait for "No Supported Files" message to appear again, wait for at least 5 seconds. |
+| 7 | Remove the USB and restart the HU. |
+| 8 | Wait for boot to complete, you may see an Updating screen popup briefly, if so, then the entrypoint has been achieved. Wait for the buttons in the disclaimer screen to become available, then proceed to the home screen. |
+| 9 | **DO NOT OPERATE THE HU**, wait for a few seconds for NEMESIS Installation Interface to popup. |
+| 10 | Proceed with installation. |
 
-| Step | What to do |
-| ---- | ---------- |
-| 1 | Download the `nemesis-usb-update-package.7z` asset from the [latest release](https://github.com/xwtk/hmg_nemesis/releases/latest). |
-| 2 | Format a blank USB drive as exFAT or FAT32. |
-| 3 | Extract the 7z's contents to the root of the drive. Copy what's inside, not the 7z file itself. The `.tar` files and the rest must sit at the top level of the drive, not inside a folder. |
-| 4 | Plug the drive into the head unit. A message such as "No Supported Files" is expected. Wait up to 15 seconds. |
-| 5 | Remove the drive and restart the head unit, for example with the reset pinhole. |
-| 6 | Let it boot. If an *Updating* screen pops up briefly, the entrypoint worked. Once the disclaimer buttons become available, go to the home screen. |
-| 7 | **Don't touch the head unit.** After a few seconds the NEMESIS Installation Interface pops up. |
-| 8 | Go through the installation. |
+**Note**
+
+There maybe a case when the install is stuck at Please Wait message, this may happen if the installer fails to automatically reboot your HU, in that case, wait at least 15 seconds after seeing the message, and reboot the HU manually.
+
+### **If you decide to not proceed with the installation**
+
+If you have mistakenly closed the installer, NEMESIS Installation Interface will popup on every HU boot, you can restart the HU to see it again. Press Decline in the interface to remove the installer and restore the system to factory state.
+
+### How do I know NEMESIS is installed?
+
+Press NAV button three times or swipe down from the top of the screen to reveal the NEMESIS drawer. Or use a USB with a Manager Open command package, check documentation for more information.
 
 ### If You Don't Want to Install
 
