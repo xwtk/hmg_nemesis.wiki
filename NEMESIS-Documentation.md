@@ -30,7 +30,7 @@ Find packages for your car in the [NEMESIS Package Store](https://xwtk.cloud/ser
 Your car needs:
 
 1. An Android-based Gen5W head unit. Its version must contain **S5W_M** (General Settings › SW Info).
-2. Reasonably recent **S5W_M** firmware. **250818 or later** is confirmed to work.
+2. A reasonably recent **Software Version**. **250818 or later** is confirmed to work. Check the Software Version, not the Firmware Version: updates are often called "firmware updates", but it's the Software Version that determines if NEMESIS will install and run properly.
 
 > [!WARNING]
 > **S5W_L** is **not** supported. Its hardware and software are fundamentally different.
