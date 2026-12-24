@@ -16,7 +16,7 @@ BASE_URL = https://portal.xwtk.cloud/nemesis/v1
 1. Serve the routes below over HTTPS with a certificate the head unit can validate (see TLS).
 2. Change `BASE_URL` in `Portal.java` and rebuild the Manager (`make manager`).
 3. If your certificate chain is not covered by the unit's system store, add the root to the bundle with `tools/make_cacerts.py` before building.
-4. Static files are enough. xwtk.Portal publishes the catalog and one descriptor per package as prebuilt JSON; only the download routes run code.
+4. Static files are enough. xwtk.Portal publishes the catalog and one descriptor per package as prebuilt JSON.
 5. Compute `sha256` and `size` from the exact zip you serve. Manager deletes any download that doesn't match.
 
 ## Common Rules
@@ -88,7 +88,11 @@ GET {BASE_URL}/store/catalog
       "changelog": "",
       "favicon": "https://host/path/vendor.tool-1.2.png",
       "descriptor": "1.1",
-      "community": true
+      "community": true,
+      "first-published": "2026-10-12 09:30:00",
+      "featured": 3,
+      "downloads": 1561,
+      "livepatch": true
     }
   ]
 }
@@ -100,6 +104,15 @@ From 1.17.3, Manager builds the whole online list from this one reply. `depends`
 - `changelog` is the one line shown on the details page while the descriptor loads.
 - `favicon` is an HTTPS URL to the package's icon, a PNG or JPEG of at most 256 KiB. Leave it out if there's none. Manager downloads it when the row appears and caches it by URL, so the URL has to change when the icon does. xwtk.Portal puts the package version in it (`{BASE_URL}/store/icon/<id>/<version>`).
 
+Manager 1.18 also reads the four keys below. All of them are optional, and older versions ignore them:
+
+- `first-published` is when the package first came to the store, in the form of `published`, which moves with every update. **New** is sorted by it, and **Recently updated** lists packages whose `published` is later. Missing means the same as `published`.
+- `featured` is the package's place under **Featured**, from 1. Leave it out for packages that aren't featured. If no package has it, Manager features the ones that aren't marked `community`. xwtk.Portal gives it to the 20 most downloaded packages.
+- `downloads` is the total number of downloads. Manager shows it and can sort by it. Leave it out when there are none. xwtk.Portal counts one per address, client and version, and stores no IP addresses for it.
+- `livepatch` is a boolean. When it's `true`, Manager marks the package as one that uses LivePatch. xwtk.Portal sets it when the package's `NEMESIS.data` has a `[file.N]`, `[patch.N]` or `[prop.N]` section.
+
+xwtk.Portal renews `downloads` and `featured` every hour, and whenever a package is published, changed or removed.
+
 Manager keeps the catalog for as long as its process runs. It asks again after 30 minutes, or when the user presses refresh.
 
 - `id` is required. `name` falls back to `id`. `short-desc` and `published` may be empty.
@@ -108,6 +121,21 @@ Manager keeps the catalog for as long as its process runs. It asks again after 3
 - Use `YYYY-MM-DD HH:MM:SS` in UTC for `published`, since date sorting compares the text. A plain `YYYY-MM-DD` still works and sorts before any time that day.
 - A reply without a `packages` array counts as unreachable.
 - Clients ignore keys they don't use.
+
+## Store Lists
+
+The same rows as the catalog, already picked and sorted, for websites and other clients:
+
+| Route | Packages | Order |
+|---|---|---|
+| `GET {BASE_URL}/store/featured` | Those with `featured` | By their place |
+| `GET {BASE_URL}/store/popular` | Those with `downloads` | Most downloads first |
+| `GET {BASE_URL}/store/new` | All | Latest `first-published` first |
+| `GET {BASE_URL}/store/updated` | Those updated since they were first published | Latest `published` first |
+
+Each reply is `{ "packages": [...] }`, with rows as in the catalog. An optional `?limit=` sets how many, from 1 to 100; without it there are 20.
+
+Manager doesn't request these. It builds its sections from the catalog, because it leaves out what the unit can't run. A store of your own works without them.
 
 ## Descriptor by ID
 
