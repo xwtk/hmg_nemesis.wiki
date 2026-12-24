@@ -51,6 +51,8 @@ Installing an `id` that's already there is an **update** (Yes/No in Manager when
 
 A package may also carry `[patch.N]`, `[file.N]` and `[prop.N]` sections to change stock files and properties without writing `/system`. See [LivePatch](LivePatch).
 
+From NEMESIS 1.18.0, `[setting.N]` sections give a package settings on its page in Manager. See [Settings](#7-settings--settingn).
+
 All of these scripts run as **root**. Services can use `system` with `uid=system`, but hooks always run as root.
 
 Hook, `[app.N]` and `[service.N]` paths may be absolute, but any path containing `..` is refused at install.
@@ -296,3 +298,91 @@ Locked packages print `package is locked` and stay put; only Wipe NEMESIS remove
 Uninstall runs `preuninstall` → LivePatch re-ports the other packages' chains → `pm uninstall` → `postuninstall` → files removed.
 
 Logs: `nemesis log dump` and `/data/nemesis/nemesis.log`.
+
+---
+
+## 7. Settings — `[setting.N]`
+
+> [!NOTE]
+> Settings need NEMESIS 1.18.0. An older version ignores these sections, and `nemesis setting` fails there. If the package cannot work without them, say so in its description.
+
+A package lists its settings in `NEMESIS.data`. Manager shows them on the package's page, NEMESIS checks and keeps the values, and the package is told when one changes. The package needs no app of its own.
+
+```ini
+[setting.0]
+key=units
+type=choice
+title=Distance units
+choices=car:Same as the car|km:Kilometers|mi:Miles
+```
+
+```sh
+units=$(nemesis setting get my.package units)
+```
+
+This section is an overview. The full reference, with every limit, is `examples/package-settings/README.md` in the source tree. That package has one setting of every type and can be copied from.
+
+### 7.1 A Setting
+
+N is 0 to 255 and gives the order; gaps are fine.
+
+| Key | Meaning |
+|-----|---------|
+| `key` | Name the package uses: up to 32 letters, digits, `_` and `-`, not starting with `-` |
+| `type` | One of the types below |
+| `title` | Name on screen, up to 64 characters |
+| `summary` | A line about it, up to 256 characters |
+| `default` | Value until the owner changes it |
+| `page` | Key of a `type=page` setting: this one shows on that page |
+| `show-if` | Shows only while another setting has one of these values: `mode=auto\|manual`. With `!=`, only while it has none of them |
+| `applies` | When a change counts: `now` (default), `connect` (the next phone connection), `service` (the package's running services are restarted), `restart` (after the head unit restarts) |
+
+| `type` | On screen | Value |
+|--------|-----------|-------|
+| `checkbox` | A checkbox | `1` or `0` |
+| `choice` | One to choose from `choices=word:Name\|word:Name` | The word |
+| `multi` | Several to tick from `choices=` | The words, with commas between |
+| `slider` | A slider from `min=` to `max=`, with `step=` and `unit=` | A number |
+| `number` | A number to enter; the same keys, all optional | A number |
+| `text` | A line to enter, with optional `min=`, `max=`, `pattern=`, `hint=` and `secret=1` | Text, may be empty |
+| `color` | One to choose from `choices=#rrggbb:Name` | `#rrggbb` |
+| `app` | One of the installed apps | Its Android package name, or empty |
+| `info` | Text that the package sets | Text |
+| `hidden` | Nothing | A value of the package's own |
+| `button` | A button that runs the script `run=`, after the question `confirm=` if there is one | None |
+| `heading` | A heading over the settings that follow | None |
+| `page` | Opens a page with the settings that name it in `page=` | None |
+
+A package with a mistake in its settings is refused at install. `tools/make_nemesis_package.py` finds most mistakes on the PC.
+
+### 7.2 Hearing of a Change
+
+Use whichever suits the package:
+
+- **A service** follows them with `nemesis setting watch <id>`, which prints `key=value` for every setting, then again for each one that changes.
+- **A script**, `changed=` in `[settings]`, runs as root with the key as `$1` and the value as `$2`. It has 10 seconds. If it doesn't exit with 0, the first line it printed is shown under the setting.
+- **An app** gets the broadcast `com.nemesis.action.SETTING_CHANGED` at the `receiver=` in `[settings]`. It should also read the values when it starts, since a missed broadcast is not repeated.
+
+`read=` in `[settings]` is for a package that also keeps its settings in a file of its own: the script prints them as `key=value` lines when the settings are opened in Manager.
+
+### 7.3 Commands
+
+```sh
+nemesis setting list my.package
+nemesis setting get my.package units
+nemesis setting set my.package units km voice 0
+nemesis setting set --quiet my.package status "Connected"
+nemesis setting reset my.package units
+nemesis setting run my.package clear
+nemesis setting watch my.package
+```
+
+`set` saves all of the values, or none if one does not fit. `--quiet` saves without telling the package. `set` and `reset` exit with 2 when the value was saved but the package could not apply it.
+
+### 7.4 The Values
+
+They are in `/data/nemesis/settings/<id>`, one `key=value` per line. Read the file if you like, but write only with `nemesis setting set`, and don't run it with `.` or `eval`.
+
+- An update keeps what the owner changed, as long as it still fits. An uninstall deletes the file.
+- A package can only change its own settings. This prevents mistakes; it is not a security boundary, since package scripts run as root.
+- Any app can read the file, and `secret=1` only hides a value on screen. Don't keep a password there that must stay secret.
