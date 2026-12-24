@@ -78,20 +78,20 @@ Press the button chosen in **Settings** three times to open Manager. If presses 
 
 ## 3. Manager Screens
 
-The home screen has two columns. On the left, **My Packages** scrolls vertically through the installed packages (locked core packages aren't listed). On the right, the icons swipe horizontally across two pages of up to six, with dots underneath showing the page.
+From 1.18.0 the Manager has a new look. Every section is one tap away in the left column, which scrolls when the sections don't all fit; the right column shows the section you picked. It follows the head unit's day and night modes and fits both 8-inch and 10.25-inch units. Messages appear in the page, where the button was pressed, and stay until they are read.
 
-| Screen | Action |
+| Section | What's there |
 |-----|--------|
-| My Packages (tap a row) | Package details, Launch, Uninstall. Launch shows a message only if it fails. |
-| Package Store | Online and USB packages. Search, sort by date or name, compatibility colours, Install, Update, Uninstall. |
-| Android Apps | Installed Android apps. Ticks choose which apps start automatically after Android comes up. |
-| Settings | Trigger button, Auto-launch, Use built-in modem for network services, Check for updates, Reboot, Wipe NEMESIS |
+| My Packages | The installed packages (locked core packages aren't listed). Packages that need attention come first, with the reason and what to do, and the section's name counts them. Tap a row for the package's page: its details, settings, Launch and Uninstall. |
+| Store | Online and USB packages: available updates with **Update All**, **Featured**, **New**, **Recently updated** and the rest. Search, sort, compatibility colours, Install, Update, Uninstall. |
 | Services | List, Start, Stop (`<package-id>/<local-name>`) |
-| Logs | Last NEMESIS log; **Copy to USB** writes `/storage/usb0/NEMESIS-logs`; **Clear log** empties the selected log (NEMESIS, logcat, or one service's) after asking |
-| Engineering Menu | Opens Engineering Mode |
-| Dealership Menu | Opens Dealer Mode |
+| Storage | How full NEMESIS storage and Android's `/data` are, what each package takes up, and **Clear Cache**. Same report as `nemesis storage`. |
+| Logs | The selected log (NEMESIS, logcat, or one service's); **Copy to USB** writes `/storage/usb0/NEMESIS-logs`; **Clear Log** empties it after asking |
+| Settings | Trigger button, Auto-launch (which apps start with Android), Use built-in modem for network services, Reboot, Wipe NEMESIS |
+| Advanced | ADB over USB and over Wi-Fi, the Wi-Fi picker, Engineering Menu and Dealership Menu |
+| About | The installed version, Check for Updates, and codes to donate to the NEMESIS project |
 
-Close is in the title bar. Package and service screens add Launch and Uninstall, or Start and Stop, to the bottom bar.
+Close is in the title bar. A package's page adds Launch and Uninstall, and a service's Start and Stop, to the bottom bar.
 
 ### 3.1 Package Store
 
@@ -103,17 +103,17 @@ Store colours:
 | Yellow | `partial` | The model matches, but the OS version does not |
 | Red | `incompatible` | Neither OS nor model matches |
 
-Yellow and red rows stay hidden until **show all** is on. Installing a red row asks you to confirm first, on both tabs, then passes `--accept-risk`. A package's details page explains why it's yellow or red.
+Yellow and red rows stay hidden until **Compatible only** is turned off. Installing a red row asks you to confirm first, on both tabs, then passes `--accept-risk`. A package's details page explains why it's yellow or red.
 
 Dependencies don't affect the colour. They're checked at install time, and Manager offers to install anything missing that's on the USB drive or the portal. See [Packages](Packages).
 
-An installed package's row shows a check mark with its version, plus an update icon with the new version when there is one. On both tabs, the update icon at the top opens the Updates page and carries a badge with the count. Manager checks once a day, and again when the Store opens from a USB drive with a package list; if it finds updates, a popup says so. You can cancel a download from its popup.
+The online tab is one page: available updates with **Update All** at the top, then **Featured** (the most downloaded packages), **New**, **Recently updated** and the rest, which can be sorted. A row shows the package's download count and a LivePatch tag when it uses LivePatch, a check mark with the installed version, and an update icon with the new version when there is one. Manager checks once a day, and again when the Store opens from a USB drive with a package list. You can cancel a download from its popup.
 
-The online tab reads the catalog from xwtk.Portal. If the portal can't be reached, a single popup appears when you enter the Store and the online tab is grayed out; if a `type=list` stick is mounted, the Store switches to the USB tab. Downloads go to Manager's private cache, are checked against the portal's SHA-256, and are deleted after the install.
+The online tab reads the catalog from xwtk.Portal. With slow or no internet the Store says what is wrong, keeps trying by itself and offers **Retry**; if a `type=list` stick is mounted, the Store switches to the USB tab. Downloads go to Manager's private cache, are checked against the portal's SHA-256, and are deleted after the install.
 
 ### 3.2 Checking for Updates
 
-**Settings › Check for updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed.
+**About › Check for Updates** looks at a USB stick first, then the portal. If neither has an update, the popup says which one failed. About also shows the installed version, and an update that is downloaded and waiting.
 
 The background check runs on the Update Monitor's hourly tick, but only goes out once 24 hours have passed since the last successful check. Until the clock is sane (the unit reads 2015 until it has real time), it uses the time since boot instead. A failed background check is silent and retried on the next tick. For what `nemesis update` does, see [Install Internals](Install-Internals).
 
@@ -134,15 +134,17 @@ With Android **up**, inserting a stick brings Yes/No dialogs for execute, instal
 Everything goes through `/system/xbin/nemesis`. Manager calls them as the app user, and the watchdog’s command channel runs them with root rights.
 
 ```text
-nemesis install [--update] [--core] [--accept-risk] <zip>
+nemesis install [--update] [--core] [--force] [--accept-risk] <zip>
 nemesis uninstall [--force] <package-id>
+nemesis restore <package-id>
 nemesis pkg-list
 nemesis pkg-info <zip|package-id>
 nemesis pkg-launch <package-id>
 nemesis compat <zip|package-id>
 nemesis compat-check <os> <models> [depends]
-nemesis compat-batch (<os> <models> <depends>)...
+nemesis compat-batch (<os> <models> <depends>)... | -f <file>
 nemesis blacklist [<package-id> <package-version> [name]]
+nemesis setting list|get|set|reset|run|watch <package-id> ...
 nemesis update [--force] [--accept-risk] [--no-reboot] <zip>
 nemesis cacerts-install <dir>
 nemesis usb-info [--list]
@@ -150,8 +152,13 @@ nemesis root [uid] [-c command]
 nemesis remount [rw|ro] [--bypass-livepatch]
 nemesis service start|status|stop|list <package-id>/<name>
 nemesis log dump|logcat|dmesg|service <package-id>/<name>
-nemesis livepatch status|safe on|off|repair <id>|discard <id>|selftest
+nemesis ota-block on|off|status
+nemesis selinux on|off|status|cmdline
 nemesis prop get <key> | set <key> <value> | del <key>
+nemesis livepatch status|safe on|off|repair <id> [--all]|discard <id>|stock <target> <dest>|selftest
+nemesis health
+nemesis storage [clear-cache]
+nemesis adb usb-on|usb-off|tcp-on|tcp-off|status
 nemesis wipe --confirm [--no-reboot]
 nemesis version
 nemesis watchdog | svcmgr | usb-handler | ping
@@ -159,13 +166,16 @@ nemesis watchdog | svcmgr | usb-handler | ping
 
 Notes:
 
-- `pkg-list` lines: `id|name|locked|types|package-version|short-desc` (`locked` is `1` or `0`). `short-desc` is percent-encoded for `%`, `|`, CR, and LF.
-- `install` exit codes: 20 not marked compatible (pass `--accept-risk`), 21 the update would break an installed dependent, 27 the package version is on NEMESIS's blacklist (neither `--accept-risk` nor `--force` gets past it).
+- `pkg-list` lines: `id|name|locked|types|package-version|short-desc|favicon|damaged` (`locked` and `damaged` are `1` or `0`). `name` and `short-desc` are percent-encoded for `%`, `|`, CR, and LF.
+- `install` exit codes: 20 not marked compatible (pass `--accept-risk`), 21 the update would break an installed dependent, 22 a dependency is missing or the wrong version, 23 this package and an installed one exclude each other with `!`, 24 the package needs a newer NEMESIS (not a risk to accept), 27 the package version is on NEMESIS's blacklist (neither `--accept-risk` nor `--force` gets past it).
+- `setting` manages a package's own settings (its `[setting.N]` sections). See [Packages](Packages#7-settings--settingn).
+- `restore` reinstalls a damaged package offline, from the copy an update keeps. `storage` reports disk use and, with `clear-cache`, clears the Android system cache. `health` reports safe mode and stopped services. `adb`, `ota-block` and `selinux` back the Advanced and Settings toggles.
 - `blacklist` with no arguments prints the package versions this NEMESIS refuses, one `id@spec` per line, in `depends=` syntax. 1.17.1 has `hmgapi@<=1.0.99.9` (HMG-API 1.1.0-rc.9 and older). With an id and a package-version it exits 1 and prints the refusal when that version is listed, else exits 0. The Manager asks before it downloads or queues a package or its dependencies, and shows the refusal in a popup. A USB stick package that is listed opens the same popup instead of the install question.
 - `uninstall` exit codes: 4 other packages depend on it, 5 a hook or `pm uninstall` failed. `--force` carries on past 5, not past 4.
 - `update` exit codes are in [Install Internals](Install-Internals).
 - `usb-info` prints `mounted=`, `meta=`, `root=`, `type=`, `path=`. `usb-info --list` prints the stick's `NEMESIS.data`.
 - `service list` lines: `qname|mode|state|pid`.
+- `livepatch repair <id>` rebuilds a package's outputs; `--all` rebuilds all of them from stock, even for a package that lists its inputs with `input=`. `livepatch stock <target> <dest>` copies the stock file out from under any output. See [LivePatch](LivePatch).
 - `nemesis root` with no `-c` is an interactive root shell. `nemesis root -c 'id'` runs one command. Any UID may use this channel.
 - `nemesis remount rw` (or `ro`) remounts `/system` with `mount(2)` while keeping `nosuid`/`nodev`. Toolbox `mount -o remount,rw /system` returns `Operation not permitted` on this unit even as uid 0; do not use it. `nemesis root -c 'mount -o remount,rw /system'` is intercepted and uses the same path. Package hooks get `/data/nemesis/bin/mount` first on `PATH`.
 - Folders where a LivePatch package adds a new file stay read-only after `remount rw`. `remount rw --bypass-livepatch` also takes those overlays down, so a script outside NEMESIS can write the real folders; the next `remount ro` (with or without the flag) puts them back, and so does the next boot. The files LivePatch serves are not visible while the overlays are down. Packages should use `[file.N]` instead, and a tool that manages files should hand them to LivePatch ([LivePatch](LivePatch), 3.8). Use the flag only when LivePatch can't do the job: a file written to `/system` directly is outside LivePatch, so safe mode can't boot stock past it, uninstall can't restore it, and conflicts with other packages aren't caught. Hooks of packages below descriptor `1.2` get the same effect from a plain `remount rw`, and the overlays come back when the hook ends ([LivePatch](LivePatch)).

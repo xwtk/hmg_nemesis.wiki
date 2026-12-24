@@ -36,7 +36,7 @@ BASE_URL = https://portal.xwtk.cloud/nemesis/v1
 ## Update Check
 
 ```
-GET {BASE_URL}/update/latest?current=1.16&os=<head unit os>&model=<head unit model>
+GET {BASE_URL}/update/latest?current=1.18&os=<head unit os>&model=<head unit model>
 ```
 
 Up to date:
@@ -50,8 +50,8 @@ Update available:
 ```json
 {
   "update": true,
-  "version": "1.17",
-  "url": "https://host/path/nemesis-update-1.17.zip",
+  "version": "1.18.1",
+  "url": "https://host/path/nemesis-update-1.18.1.zip",
   "sha256": "<64 hex characters>"
 }
 ```

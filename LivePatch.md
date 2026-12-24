@@ -66,7 +66,7 @@ The full tool and porter output goes to `livepatch-<id>.log` in the NEMESIS log 
 ```sh
 nemesis livepatch status          # wrapper=N safe=N, then one line per target: mounted, farmed or unmounted
 nemesis livepatch safe on|off     # force stock at the next boot, or leave safe mode
-nemesis livepatch repair <id>     # rebuild a package's outputs
+nemesis livepatch repair <id> [--all]   # rebuild a package's outputs; --all rebuilds every one
 nemesis livepatch discard <id>    # drop a package's outputs and show stock
 nemesis livepatch stock <target> <dest>   # copy the stock file under any output; exit 2 if stock has none
 nemesis livepatch selftest
@@ -91,6 +91,7 @@ A LivePatch package is a normal package (see [Packages](Packages)) with one or m
 | `engine` | yes | `exec` or `dex` |
 | `tool` | `exec` | Path of the tool inside the package |
 | `args` | no | `exec`: extra arguments put before the input and output paths |
+| `input` | no | `exec`: comma list of files the tool reads besides its input and args (for example a switch the package keeps elsewhere). A `repair` then rebuilds this target only when one of these changed, and keeps the rest. When every `exec` step on a file lists its inputs, `nemesis livepatch repair <id>` rebuilds just what changed; `repair --all` ignores this and rebuilds everything. |
 | `pack` | `dex` | Directory of the dex pack inside the package |
 | `app` | `dex` | App name in the pack, for example `Iap2ServerApp`. Letters, digits, `.`, `_`, `-`. |
 | `stop` | no | Comma list of processes to stop when the patch is applied while Android runs, for example `com.tcc.iap2server`. Only `nemesis livepatch repair` does that: an install or uninstall with Android up asks for a reboot instead, and with Android down nothing needs stopping. |
@@ -111,9 +112,9 @@ A replacement must be the first step on its target, though another package's `[p
 
 | Key | Required | Meaning |
 |-----|----------|---------|
-| `key` | yes | Property name, under 96 bytes |
+| `key` | yes | Property name, at most 31 bytes. Android 4.4 cannot list longer names correctly, so a longer one is refused. |
 | `value` | yes | Value, at most 91 bytes |
-| `restart` | no | Comma list of init services that read the property, restarted when it is set or removed |
+| `restart` | no | Comma list of init services that read the property; every service in the list is restarted when it is set or removed |
 
 ### 3.4 The `exec` Engine
 
@@ -212,6 +213,14 @@ From 1.17.3:
 - An overridden method is no longer checked against the references in the patch's own lines for it, since those lines aren't used. The override's references are checked instead, for existence only, because it was written for that build.
 - Constants' notes no longer make a body or a reference differ. The unit's baksmali writes a note after some numeric constants (`const v0, 0x3f2b851f    # 0.67f`) where a PC's may not, because the two use different number formatting. A body that only matches without those notes is treated as matching, and an override is found by either hash. Packs keep the hashes they were built with, so nothing has to be rebuilt.
 - An override's constructor calls and `invoke-direct` calls must exist even when the pack's build does not have that member. This covers a class only the target build has, or a name that means a different class there. The override is written in the pack's names, so a name the pack's build also uses is translated to its class on the target. A call that ends up on a member the target class does not declare stops the port with `missing (an override references it)`, instead of building an app that fails when that line runs. An override cannot yet name a class that only the target build has when the pack's build uses that name for another class (#142).
+
+#### Naming What the Porter Cannot Pair (1.17.4)
+
+For a member renamed on this build with a changed body, the porter may not be able to pair the pack's name to the build's on its own. A `.names` file in the package's `overrides/<app>/` gives the name a method or class has on this build, so the override lands on the right member. A package that uses it can require `usb-handler@>=1.17.4` in `depends=`.
+
+#### Android's Verifier (1.17.4)
+
+A patched app could port and install without any error, then fail at runtime when Android's bytecode verifier reached a class it had turned down — for example a method whose registers or types the edit left in a state the verifier rejects. From 1.17.4, LivePatch reads the verifier's result (`dex2oat`) before the app is ever used: if a class was rejected, it names the class, leaves the app exactly as it was, and fails the install, rather than shipping an app that crashes when that class is first touched. Fix the patch or add an override so the edited method verifies, then install again.
 
 ### 3.6 Example
 

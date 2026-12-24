@@ -65,18 +65,14 @@ There are **two ways to install**:
 | 4 | Insert into the car's HU USB port, messages such as "No Supported Files" are expected, wait for at least 15 seconds. |
 | 5 | Keep the USB connected, restart the HU, this can be done by pressing the reset pinhole for example. |
 | 6 | Wait for boot to complete, and wait for "No Supported Files" message to appear again, wait for at least 5 seconds. |
-| 7 | Remove the USB and restart the HU. |
-| 8 | Wait for boot to complete, you may see an Updating screen popup briefly, if so, then the entrypoint has been achieved. Wait for the buttons in the disclaimer screen to become available, then proceed to the home screen. |
-| 9 | **DO NOT OPERATE THE HU**, wait for a few seconds for NEMESIS Installation Interface to popup. |
-| 10 | Proceed with installation. |
+| 7 | **Leave the USB connected** and restart the HU. The NEMESIS installer needs the stick in place to read the package from it. |
+| 8 | Wait for boot to complete. You may briefly see an Updating screen; that means the entrypoint worked. |
+| 9 | **DO NOT OPERATE THE HU.** The NEMESIS installer opens on its own and shows its progress. It installs by itself, with no Proceed or Decline to tap. |
+| 10 | Wait until it shows **"Do not remove the USB stick"** has cleared and the head unit restarts on its own. Only then take the stick out. |
 
 **Note**
 
-There maybe a case when the install is stuck at Please Wait message, this may happen if the installer fails to automatically reboot your HU, in that case, wait at least 15 seconds after seeing the message, and reboot the HU manually.
-
-### **If you decide to not proceed with the installation**
-
-If you have mistakenly closed the installer, NEMESIS Installation Interface will popup on every HU boot, you can restart the HU to see it again. Press Decline in the interface to remove the installer and restore the system to factory state.
+From NEMESIS 1.18.0 the installer no longer asks you to proceed or decline: it installs automatically and shows its status (preparing, waiting for the stick, copying, installing, done). Nothing on `/system` changes until every file is ready, so a stick pulled early leaves the unit unchanged. If the screen stays on **Installing** for a long time, keep the stick in and wait; if it says it could not find the package, re-insert the stick and restart.
 
 ### How do I know NEMESIS is installed?
 
@@ -84,7 +80,7 @@ Press NAV button three times or swipe down from the top of the screen to reveal 
 
 ### If You Don't Want to Install
 
-Closed the installer by mistake? It comes back on every boot, so restart the head unit to see it again. To back out, press Decline: it removes the installer and restores the system to its factory state.
+There is no Decline button in 1.18.0. To back out, don't put the NEMESIS package on the stick (or remove it), and restart. If the installer finds no package to install twice in a row, it removes itself and leaves the system at its factory state.
 
 ## Updating NEMESIS
 
@@ -103,6 +99,24 @@ Follow the **Quick Installation Guide** above to move to 1.16. There's no need t
 You can also update over the internet with **Settings › Check for updates** in NEMESIS Manager, once the update is on the portal. A popup saying an update is ready is the automatic check doing its job.
 
 ## Changelog
+
+### 1.18.0
+
+- **NEMESIS Manager has a new look.** Every section is one tap away in the left column: My Packages, Store, Services, Storage, Logs, Settings, Advanced and About. It follows the head unit's day and night modes and fits 8-inch and 10.25-inch units. Messages show in the page, where the button was pressed, and stay until they are read. See [Debugging Execution Interface](Debugging-Execution-Interface#3-manager-screens).
+- **Package Store:** Online is one page with available updates and **Update All**, **Featured**, **New**, **Recently updated** and all other packages, which can be sorted. Packages show their download count and whether they use LivePatch. With slow or no internet the Store says what is wrong, tries again by itself and has a **Retry** button.
+- **My Packages** shows packages that need attention first, with the reason and what can be done, and counts them on the section's name.
+- **Packages can have settings of their own**, on their page in Manager: checkboxes, choices, sliders, numbers, text and more. A package lists them in its `NEMESIS.data`, and its scripts, services and app are told when one changes (`nemesis setting`). See [Packages](Packages#7-settings--settingn).
+- **Storage page.** It shows how full NEMESIS storage and Android's `/data` are and what each package takes up, and can clear the system cache. The same report is `nemesis storage`.
+- **Damaged packages can be repaired.** A package whose files were lost, for example when an update was interrupted, now says so and can be reinstalled from the Store or a USB drive, restored offline (`nemesis restore <id>`), or uninstalled.
+- **A NEMESIS update interrupted by a power loss is completed at the next start**, or the previous version is put back. An unfinished update can also be installed again from a USB drive.
+- **The USB installer no longer asks to proceed or decline.** The Option 2 USB package installs by itself, shows its progress and result on its own screen, updates an older NEMESIS, leaves a newer one alone, and removes itself afterwards. Nothing is changed until every file is ready. See [USB Update Entrypoint](Entrypoint-USB-Update).
+- **The progress bar follows the time a job takes** instead of the size of the files done, and the line under it names the step under way. A failed job says why, with the last line of the package's script, in Manager and in `nemesis.log`.
+- **Packages removed together are uninstalled faster:** LivePatch rebuilds the patched apps once for all of them.
+- **LivePatch repairs rebuild only what changed.** An `exec` step can list the files its tool reads with `input=`; a repair then keeps every result that is still correct, and `nemesis livepatch repair --all` rebuilds everything. Its check at startup is about half as fast, so Android starts sooner with many patched files. See [LivePatch](LivePatch).
+- **LivePatch `[prop.N]`:** `restart=` restarts every service in its list, property names over 31 characters are refused, and a full disk no longer loses the saved values.
+- **Shortcut drawer:** larger icons and roomier names, and a **Manager** button; a shortcut stays while its package or app is updated or restored.
+- **Logs** open at once, are shown whole, and add new lines as they are written.
+- **About** shows the installed version, checks for updates, and has codes to donate to the NEMESIS project.
 
 ### 1.17.3
 
@@ -238,6 +252,7 @@ What NEMESIS exploits, what it does, and how to use it.
 |------|----------|
 | [Debugging Execution Interface](Debugging-Execution-Interface) | What NEMESIS is once it's on the unit: its features, how to open it, and using the CLI and Manager. |
 | [Packages](Packages) | Installable packages: metadata, layout, building and lifecycle. |
+| [Package Settings](Package-Settings) | A package's own settings on its page in Manager: the `[setting.N]` reference, with every type, limit and command. |
 | [Run Scripts](Run-Scripts) | USB `NEMESIS.sh` and `type=execute` scripts: when they run and how to write them. |
 | [LivePatch](LivePatch) | Changing stock files and properties without writing `/system`, and how to write a LivePatch package. |
 

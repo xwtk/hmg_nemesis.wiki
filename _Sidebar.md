@@ -10,6 +10,7 @@
 **Using NEMESIS**
 - [Debugging Execution Interface](Debugging-Execution-Interface)
 - [Packages](Packages)
+- [Package Settings](Package-Settings)
 - [Run Scripts](Run-Scripts)
 - [LivePatch](LivePatch)
 

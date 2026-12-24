@@ -146,7 +146,7 @@ A factory **system image** flash also removes `/system/xbin/nemesis` and the APK
 An update replaces the core files without a DSP OTA. It can come from a stick (`type=update`), from **Settings › Check for updates**, or from a shell:
 
 ```sh
-/system/xbin/nemesis update /storage/usb0/nemesis-update-1.17.3.zip
+/system/xbin/nemesis update /storage/usb0/nemesis-update-1.18.0.zip
 ```
 
 Each GitHub Release has a ready update bundle (`nemesis-update-<version>.zip`) with a minimal `NEMESIS.data` next to it. Copy both to the root of the drive. The `NEMESIS.data` is just:
@@ -155,13 +155,13 @@ Each GitHub Release has a ready update bundle (`nemesis-update-<version>.zip`) w
 [nemesis]
 version=1.1
 type=update
-path=nemesis-1.16.7.zip
+path=nemesis-1.18.0.zip
 ```
 
 Build the zip on the PC from the `NEMESIS Source/` folder:
 
 ```bash
-python3 tools/make_update_zip.py -o nemesis-update-1.17.3.zip --version 1.17.3 --no-qb-hook
+python3 tools/make_update_zip.py -o nemesis-update-1.18.0.zip --version 1.18.0 --no-qb-hook
 ```
 
 `--no-qb-hook` leaves out `core/qb_hook.sh`. An update runs the binary already on the unit, and on real units 1.16 and 1.16.1 fail when rewriting the hook, so a zip meant for them must not include it.

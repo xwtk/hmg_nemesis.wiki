@@ -32,14 +32,14 @@ Installing an `id` that's already there is an **update** (Yes/No in Manager when
 | Key | Required | Meaning |
 |-----|----------|---------|
 | `version` | recommended | Descriptor format: `1.3`, `1.2`, `1.1` or `1.0`. Missing means `1.0`. Dotted numbers only. `1.3` is needed for a LivePatch fingerprint pack (see [LivePatch §3.5](LivePatch#35-the-dex-engine)). A newer version than this release reads (for example `1.4`) makes the package incompatible: the Store says to update NEMESIS, and install refuses it even with the risk accepted. NEMESIS update packages are exempt. |
-| `favicon` | no | `1.2`: an image inside the package (PNG or JPEG, up to 256 KiB), shown in the Store, My Packages and Package Manager. It must be a relative path with no `..`. Missing, too large, or not an image shows the generic app icon. |
+| `favicon` | no | `1.2`: an image inside the package (PNG or JPEG, up to 256 KiB), shown in the Store, My Packages and on the package's page. It must be a relative path with no `..`. Missing, too large, or not an image shows the generic app icon. |
 | `id` | yes | Install id. Max 64 characters: letters, digits, `.`, `_`, `-`. No leading `.` or `-`, no `..`. |
 | `name` | recommended | Display name (defaults to `id`) |
 | `type` | recommended | Comma list, e.g. `application,service` (shown in `pkg-list`). A `1.0` descriptor names this key `types`, and each format reads the other name as a fallback. |
 | `package-version` | recommended | The package's own version. Dotted numbers only; anything else is refused. Used for updates and for `depends`. |
 | `short-desc` | recommended | One line for lists. Over 64 characters is refused. |
 | `detailed-desc` | no | Text for the details screen. Over 256 characters is refused. |
-| `changelog` | no | One line on what this version changed, shown as "What's new" under the update in Package Manager and on the details screens. Over 64 characters is refused. Older NEMESIS ignores it, so it needs no `version` bump. |
+| `changelog` | no | One line on what this version changed, shown as "What's new" under the update in the Store and on the details screens. Over 64 characters is refused. Older NEMESIS ignores it, so it needs no `version` bump. |
 | `depends` | no | Comma list of `id` or `id@spec`, and `!id` or `!id@spec` for packages this one cannot live with. See below. |
 | `os` | no | Comma list of OS version globs, or `any`. Missing means `any`. Over 1024 characters is refused. |
 | `models` | no | Comma list of model globs, or `any`. Missing means `any`. Over 1024 characters is refused. |
@@ -259,7 +259,7 @@ nemesis install --update /storage/usb0/packages/my.tool.zip
 
 **Manager:** **Package Store** installs from the portal or a USB stick (a `type=list` stick, or a `type=install` stick, which shows its one package). Anything installed by any path appears in **My Packages**, which has Launch and Uninstall on the package's screen.
 
-**Queue:** Store installs, USB installs and Manager uninstalls all go through one queue in `/data/nemesis/queue`, one job at a time. There's no progress popup; each job opens **Package Manager** on its package instead. Package Manager lists Available updates, In progress, Interrupted and Installed. Its rows show the script's status line and a progress bar. The Store downloads up to 3 packages at once, and each download has an X to cancel it. A zip on a USB stick is copied to `/data` first, so pulling the stick out won't break the install.
+**Queue:** Store installs, USB installs and Manager uninstalls all go through one queue in `/data/nemesis/queue`, one job at a time. There's no progress popup; the job shows as a row in the Store and My Packages, under sections for available updates, in progress, needs attention and installed. Its rows show the script's status line and a progress bar that follows the time the job takes, with the current step named under it. The Store downloads up to 3 packages at once, and each download has an X to cancel it. A zip on a USB stick is copied to storage first, so pulling the stick out won't break the install.
 
 ```sh
 nemesis queue add [--accept-risk] [--move] <zip>   # prints "queued <seq> <id>"
@@ -269,7 +269,7 @@ nemesis queue delete <seq|all>
 nemesis queue list
 ```
 
-A hook calling `reboot` during a job doesn't reboot straight away. The reboot waits until the queue is empty, then NEMESIS shows a 15 s countdown with **Restart Now**, or **Later** to skip it. Outside a job, `reboot` and `nemesis reboot` act immediately. Jobs cut off by a reboot or power loss are marked **Interrupted**, and on the next boot Package Manager asks whether to continue them. A job that stopped inside a script is flagged, since the unit may be half-changed.
+A hook calling `reboot` during a job doesn't reboot straight away. The reboot waits until the queue is empty, then NEMESIS shows a 15 s countdown with **Restart Now**, or **Later** to skip it. Outside a job, `reboot` and `nemesis reboot` act immediately. Jobs cut off by a reboot or power loss are marked **Interrupted**, and on the next boot Manager asks whether to continue them. A job that stopped inside a script is flagged, since the unit may be half-changed.
 
 ### 5.4 Uninstall
 
@@ -320,7 +320,7 @@ choices=car:Same as the car|km:Kilometers|mi:Miles
 units=$(nemesis setting get my.package units)
 ```
 
-This section is an overview. The full reference, with every limit, is `examples/package-settings/README.md` in the source tree. That package has one setting of every type and can be copied from.
+This section is an overview. The full reference, with every limit, error text and complete examples, is on [Package Settings](Package-Settings) (the same text ships as `examples/package-settings/README.md` in the source tree, next to a package that has one setting of every type and can be copied from).
 
 ### 7.1 A Setting
 
